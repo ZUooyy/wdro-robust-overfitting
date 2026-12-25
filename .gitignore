@@ -1,0 +1,36 @@
+# Local submission backup & institution-specific templates (never commit)
+local_submission/
+1_研究生课程论文模板.doc
+paper/*_logo.*
+paper/_template_inspect.*
+paper/_mathbuild/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+*.dvi
+*.nav
+*.snm
+*.vrb
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,98 @@
+{
+  "exp_a_summary": {
+    "erm": {
+      "clean_acc": 91.91333333333333,
+      "peak_rob_acc": 100.0,
+      "final_rob_acc": 74.49999999999999,
+      "overfitting_gap_acc": 25.500000000000014,
+      "best_wdro_loss": 0.44123537406581653,
+      "final_wdro_loss": 2.0350863537979826,
+      "overfitting_gap_loss": 1.593850979732166
+    },
+    "std_wdro": {
+      "clean_acc": 88.70666666666666,
+      "peak_rob_acc": 100.0,
+      "final_rob_acc": 68.47999999999999,
+      "overfitting_gap_acc": 31.52000000000001,
+      "best_wdro_loss": 0.44271994288826305,
+      "final_wdro_loss": 1.607423184579848,
+      "overfitting_gap_loss": 1.1647032416915848
+    },
+    "sr_wdro_kl": {
+      "clean_acc": 92.39333333333333,
+      "peak_rob_acc": 100.0,
+      "final_rob_acc": 75.92000000000002,
+      "overfitting_gap_acc": 24.079999999999984,
+      "best_wdro_loss": 0.42814840941837107,
+      "final_wdro_loss": 1.6180437819492322,
+      "overfitting_gap_loss": 1.1898953725308612
+    },
+    "ours_rom_reg": {
+      "clean_acc": 96.29333333333334,
+      "peak_rob_acc": 100.0,
+      "final_rob_acc": 84.83333333333333,
+      "overfitting_gap_acc": 15.166666666666671,
+      "best_wdro_loss": 0.4451518077593691,
+      "final_wdro_loss": 0.5479061789401418,
+      "overfitting_gap_loss": 0.10275437118077274
+    },
+    "oracle_es_rob_acc": 99.74666666666667,
+    "ours_rom_es_rob_acc": 92.80666666666667,
+    "oracle_es_wdro_loss": 0.44271994288826305,
+    "ours_rom_es_wdro_loss": 0.4897091609718469,
+    "oracle_acc_gap_pct": 6.9399999999999995,
+    "oracle_loss_gap": 0.04698921808358377,
+    "spearman_rom_hat": 0.874755506557001,
+    "spearman_rho_conc_sup": 0.9820536166688528,
+    "overfitting_acc_gap_reduction_pct": 51.8824027072758,
+    "overfitting_loss_gap_reduction_pct": 91.17763499726034
+  },
+  "exp_b_summary": {
+    "wdro": {
+      "peak_rob_acc": 68.94409656524658,
+      "final_rob_acc": 61.49068474769592,
+      "gap_pf": 7.453411817550659,
+      "best_wdro_loss": 0.46210819482803345,
+      "final_wdro_loss": 0.5967967510223389,
+      "ovf_loss": 0.13468855619430542,
+      "spearman_rom": 1.0
+    },
+    "rom_reg": {
+      "peak_rob_acc": 72.04968929290771,
+      "final_rob_acc": 69.5652186870575,
+      "gap_pf": 2.4844706058502197,
+      "best_wdro_loss": 0.4569774270057678,
+      "final_wdro_loss": 0.4957639276981354,
+      "ovf_loss": 0.038786500692367554,
+      "spearman_rom": 1.0
+    }
+  },
+  "exp_c_scaling": {
+    "n": [
+      80,
+      120,
+      180,
+      260,
+      400
+    ],
+    "true_gap": [
+      0.7003761284066937,
+      0.676953488443974,
+      0.598917568685795,
+      0.40752004706871786,
+      0.27345972748891895
+    ],
+    "rom_stab": [
+      5.372165185353992,
+      4.9942436023420775,
+      3.955463915099299,
+      3.302382579015537,
+      2.2145448957576517
+    ],
+    "slope_true": -0.5977935471902548,
+    "slope_rom": -0.5485356527928485,
+    "spearman": 0.9999999999999999
+  },
+  "figure_path": "results/stage1_wdro_overfitting_results.png",
+  "runtime_sec": 92.3
+}

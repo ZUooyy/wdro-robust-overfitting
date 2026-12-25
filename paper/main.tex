@@ -1,0 +1,1133 @@
+% !TEX program = xelatex
+% 编译方式（Overleaf 请选择 XeLaTeX）：
+% xelatex main.tex -> bibtex main -> xelatex main.tex -> xelatex main.tex
+\documentclass[zihao=-4,a4paper,UTF8,fontset=none]{ctexart}
+
+% ===================== 页面与字体设置 =====================
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+% 西文字体：优先 Times New Roman，Overleaf 无该字体时自动回退 TeX Gyre Termes
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}\setsansfont{Times New Roman}%
+}{%
+  \setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}%
+}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{TeX Gyre Cursor}}
+% 中文字体：优先宋体（SimSun），Overleaf 无该字体时自动回退 FandolSong（自带真粗体宋体）
+\IfFontExistsTF{SimSun}{%
+  \setCJKmainfont[AutoFakeBold=1.5,AutoFakeSlant=0.2]{SimSun}%
+  \setCJKsansfont[AutoFakeBold=1.5,AutoFakeSlant=0.2]{SimSun}%
+  \setCJKmonofont[AutoFakeBold=1.5,AutoFakeSlant=0.2]{SimSun}%
+}{%
+  \setCJKmainfont{FandolSong}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,BoldItalicFont=*-Bold]%
+  \setCJKsansfont{FandolSong}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,BoldItalicFont=*-Bold]%
+  \setCJKmonofont{FandolSong}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,BoldItalicFont=*-Bold]%
+}
+
+% 行距与页眉页脚设置
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\fancypagestyle{bodyplain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\zihao{5}\rmfamily\thepage}%
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyfoot[C]{\zihao{5}\rmfamily\thepage}%
+}
+
+% 数学、定理、图表与算法宏包
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{unicode-math}
+% 数学字体与 Times 协调（STIX Two / XITS 均随 TeX Live 提供；本地 MiKTeX 回退 latinmodern-math.otf）
+\IfFontExistsTF{STIX Two Math}{\setmathfont{STIX Two Math}}{%
+  \IfFontExistsTF{XITS Math}{\setmathfont{XITS Math}}{%
+    \IfFontExistsTF{latinmodern-math.otf}{\setmathfont{latinmodern-math.otf}}{\setmathfont{Latin Modern Math}}}}
+\usepackage{graphicx}
+\graphicspath{{./}{../results/}}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{adjustbox} % 仅作极端宽表防溢出兜底（只缩小、不放大）
+\usepackage{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[super,square,numbers,sort&compress]{natbib}
+\renewcommand{\bibnumfmt}[1]{[#1]}
+\setlength{\bibsep}{3pt}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,plainpages=false,pdfpagelabels]{hyperref}
+
+% 优化浮动体混排比例，避免图表连续堆叠成整页造成跨页断句
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% 图表标题字号与间距：五号宋体、1.15 倍行距、悬挂缩进、中文全角空格分隔
+\DeclareCaptionFont{wuhao}{\zihao{5}}
+\captionsetup{font={wuhao,stretch=1.15},labelfont=bf,labelsep=quad,skip=5pt,format=hang}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+\floatname{algorithm}{算法}
+
+% 各级标题格式：宋体小四号（12pt）加粗
+\ctexset{
+  section = {
+    format = \zihao{-4}\bfseries\raggedright,
+    beforeskip = 10pt,
+    afterskip = 4pt,
+  },
+  subsection = {
+    format = \zihao{-4}\bfseries\raggedright,
+    beforeskip = 6pt,
+    afterskip = 3pt,
+  },
+  subsubsection = {
+    format = \zihao{-4}\bfseries\raggedright,
+    beforeskip = 4pt,
+    afterskip = 2pt,
+  }
+}
+
+% 定理环境定义（全角冒号自带右侧留白，收窄附加间距使行宽均匀；证毕方块不依赖数学字体）
+\newtheoremstyle{cnthm}{6pt}{6pt}{\normalfont}{2em}{\bfseries}{：}{0.15em}{}
+\theoremstyle{cnthm}
+\newtheorem{assumption}{假设}
+\newtheorem{lemma}{引理}
+\newtheorem{theorem}{定理}
+\newtheorem{corollary}{推论}
+\newtheorem{proposition}{命题}
+\newtheorem{remark}{注}
+\renewenvironment{proof}[1][证明]{\par\noindent\hspace{2em}\textbf{#1：}}{\hfill\rule{0.55em}{0.55em}\par\vspace{4pt}}
+
+% 常用数学记号简写
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Qprob}{\mathbb{Q}}
+\newcommand{\Phat}{\hat{\mathbb{P}}_n}
+\newcommand{\ROM}{\widehat{\mathrm{ROM}}}
+\newcommand{\TROM}{\widetilde{\mathrm{ROM}}}
+\newcommand{\norm}[1]{\left\|#1\right\|_2}
+\newcommand{\fnorm}[1]{\left\|#1\right\|_F}
+\newcommand{\infnorm}[1]{\left\|#1\right\|_\infty}
+
+% ===================== 论文标题与作者信息 =====================
+\newcommand{\PaperTitleCN}{数据驱动 Wasserstein 分布鲁棒优化中鲁棒过拟合的度量与泛化上界}
+\newcommand{\AuthorName}{ZUooyy}
+
+\begin{document}
+
+% ===================== 正文首页（阿拉伯数字页码从 1 开始） =====================
+\pagenumbering{arabic}
+\pagestyle{bodyplain}
+\setcounter{page}{1}
+\doublespacing
+
+\begin{center}
+  {\setstretch{1.35}\zihao{-2}\bfseries \PaperTitleCN\par}
+  \vspace{0.35cm}
+  {\setstretch{1.35}\zihao{4}\bfseries \AuthorName\par}
+\end{center}
+\vspace{0.25cm}
+
+% 摘要（严格控制在 500 字以内）
+\noindent\textbf{摘要：}数据驱动 Wasserstein 分布鲁棒优化（WDRO）旨在抵御样本外分布偏移，但在过参数化或含噪有限样本下常发生鲁棒过拟合：经验最坏风险持续下降，测试最坏风险却在早中期触底后显著反弹。现有泛化理论多面向图像对抗训练或静态一致收敛界，缺乏与 WDRO 对偶几何直接耦合的路径上界及在线监测指标。本文考察连续特征空间上的光滑二次代价 $W_2$-WDRO，基于代理损失的精确 Schur 补 Hessian 恒等式，刻画参数范数增长压缩内层强凹裕度并同时恶化外层曲率与内层收缩率的失稳机制。据此建立拉格朗日与半径约束 WDRO 的高概率稳定性泛化上界，并在过参数化含噪 Logistic 模型中证明双阶段分离与临界早停步数存在性。方法上，采用向量化逐样本梯度范数构造仅依赖训练集的在线度量 $\ROM_t$ 及其对数形式 $\TROM_t$，提出无验证集早停算法 ROM-ES 与自适应曲率屏障算法 ROM-Reg。在 5 组合成与公开基准上，$\TROM_t$ 与真实泛化间隙的 Spearman 秩相关均值为 0.976，ROM-Reg 均取得最低末轮测试 WDRO 风险，将风险过拟合压低 64.1\% 至 90.8\%。
+
+\vspace{0.2cm}
+\noindent\textbf{关键词：}分布鲁棒优化；Wasserstein 距离；鲁棒过拟合；算法稳定性；早停准则
+
+\vspace{0.4cm}
+
+% ===================== 1 引言 =====================
+\section{引言}
+
+\subsection{研究背景与问题提出}
+
+在标准经验风险最小化（ERM）中，过参数化模型在训练误差趋近于零后，测试误差通常不会急剧恶化，在许多高维线性与神经网络模型上甚至呈现良性过拟合。一旦将优化目标由期望风险替换为最坏情况风险，这一经验图景便发生反转。在对抗训练与分布鲁棒优化中，随着迭代推进，模型在训练集上持续压低最坏情况损失，测试集上的最坏情况风险与鲁棒分类精度却往往在中早阶段触底后快速反弹。Rice、Wong 与 Kolter\cite{rice2020overfitting}将这一现象称为鲁棒过拟合（Robust Overfitting），并发现常见的权重衰减或隐式正则难以将其根除，事后依靠验证集挑选早停点往往是代价最低的基线方案。
+
+数据驱动 Wasserstein 分布鲁棒优化（WDRO）以经验分布为中心构造 Wasserstein 模糊集，通过最小化模糊集上的最坏期望风险获得对样本外分布偏移的统计保障\cite{esfahani2018data,blanchet2019quantifying,gao2023distributionally}。Sinha、Namkoong 与 Duchi\cite{sinha2018certifying}进一步建立了拉格朗日惩罚型 $W_2$-WDRO 与光滑对抗训练之间的等价桥梁。然而，具备有限样本统计保证并不意味着一阶迭代算法在有限步内免于过拟合。Liu 等人\cite{liu2025provable}近期证实，经典 WDRO 在含噪有限样本上同样出现严重的鲁棒过拟合：当经验样本本身带有标签噪声或高杠杆离群点时，围绕这些经验支撑点构造的 Wasserstein 球会迫使优化轨迹过度拟合样本支撑集内的局部扰动，造成训练最坏风险与总体最坏风险的剧烈背离。
+
+从优化动力学与统计学习理论的角度看，要理解并抑制 WDRO 中的鲁棒过拟合，需要回答两个彼此关联的核心问题。第一，在固定假设类与给定模糊集半径下，是什么几何与优化机制使得同一模型在训练早中期泛化良好、后期却突然失稳？传统基于 Rademacher 复杂度或运输信息不等式的静态泛化界\cite{gao2023finite}刻画的是参数空间上的全局一致收敛速率，难以区分训练初期与训练后期位于同一假设类内的不同迭代点，因而无法解释 U 形泛化曲线的成因。第二，在不额外划分验证集的前提下，能否直接从 WDRO 对偶结构中提取与训练轨迹同步演化的定量度量，用以提前识别过拟合相变并指导在线早停或自适应正则？
+
+\subsection{相关工作}
+
+围绕鲁棒过拟合的成因、稳定性上界与缓解策略，现有文献大致沿三条主线推进。
+
+第一条主线从损失面几何与记忆效应切入。Rice 等人\cite{rice2020overfitting}系统报告了深度对抗训练中的测试鲁棒精度退化。Wu、Xia 与 Wang\cite{wu2020adversarial}将鲁棒泛化间隙与权重损失面的局部平坦度联系起来，提出对抗权重扰动（AWP）在训练中显式压平参数邻域。Dong 等人\cite{dong2022exploring}分析了对抗训练对随机标签样本的记忆过程，指出过拟合与后期对难分或误标样本的过度拟合密切相关。在理论刻画方面，Fu 与 Wang\cite{fu2024theoretical}在神经正切核（NTK）极限下追踪了宽网络在对抗训练后期的泛化退化动力学。不过，这类研究主要聚焦于图像分类中的固定半径 $\ell_\infty$/$\ell_2$ 逐样本对抗扰动，尚未纳入 WDRO 的对偶乘子与最优传输偏移结构。
+
+第二条主线借助算法稳定性工具分析极小极大与对抗优化的泛化误差。Hardt、Recht 与 Singer\cite{hardt2016train}利用随机梯度下降更新映射的扩张性（expansiveness），给出了标准 ERM 的轨迹依赖泛化上界；Bousquet 等人\cite{bousquet2002stability,bousquet2020sharper}则通过指数矩不等式将一致稳定性转化为近最优高概率界。Farnia 与 Ozdaglar\cite{farnia2021train}以及 Lei 等人\cite{lei2021stability}把稳定性分析推广至梯度下降--上升（GDA/SGDA）等极小极大算法。针对对抗训练本身的非光滑性，Xing、Song 与 Cheng\cite{xing2021algorithmic}发现内层最坏扰动造成的不可微性会显著劣化算法稳定性，并分析了噪声平滑对稳定性的改善作用。近期，Zhang、Wang 与 Arora\cite{zhang2024stability}脱离 NTK 与数据可分假设，研究了光滑激活两层神经网络在对抗训练下的算法稳定性，证明早停与 Moreau 包络平滑能够有效压低泛化界；Tian 与 Mao\cite{tian2025algorithmic}则提出用内层扰动算子的扩张性刻画对抗训练泛化上界，指出投影梯度下降（PGD）中的符号函数会放大扩张常数。这些进展奠定了稳定性工具的理论基础，但所给出的上界大多依赖全局最坏扩张常数或与具体轨迹脱节的先验参数，难以转化为单次训练中实时可算的诊断指标。
+
+第三条主线直接研究 Wasserstein DRO 的有限样本泛化与鲁棒过拟合缓解。Esfahani 与 Kuhn\cite{esfahani2018data}、Blanchet 与 Murthy\cite{blanchet2019quantifying}以及 Gao 与 Kleywegt\cite{gao2023distributionally}完善了一般传输代价下的强对偶重构与渐近性质；Gao\cite{gao2023finite}进一步借助局部 Rademacher 复杂度与变分正则等价性，给出了摆脱维度灾难的 WDRO 有限样本泛化保证。针对 WDRO 自身的鲁棒过拟合，Liu 等人\cite{liu2025provable}指出标准 Wasserstein 球忽略了有限样本的统计误差，进而结合 Wasserstein 距离与 Kullback--Leibler（KL）散度构造了统计鲁棒 WDRO（SR-WDRO）。SR-WDRO 通过对高损失样本做指数降权，有效减轻了离群点对分类边界的牵引，但超参数需依赖验证集离线调节，且正如本文后文分析与实验所揭示的，KL 降权在改善 0-1 鲁棒分类精度的同时，往往以放松最坏尾部 WDRO 风险控制为代价。
+
+表~\ref{tab:lit_compare} 从不确定集形式、分析工具、是否捕获轨迹动力学相变以及是否支持无验证集在线度量四个方面，汇总了本文与代表性相关工作的区别。
+
+\begin{table}[!htbp]
+\centering
+\caption{本文与代表性稳定性及分布鲁棒泛化研究的方法对比}
+\label{tab:lit_compare}
+\begin{singlespace}
+\zihao{-5}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}Xcc@{}}
+\toprule
+文献 & 问题与不确定集 & 核心分析工具 & 泛化界特征 & 耦合 WDRO & 无验证集 \\
+ &  &  &  & 对偶几何 & 在线度量 \\
+\midrule
+Hardt 等\cite{hardt2016train} & 标准 ERM（无扰动） & SGD 算法稳定性 & 期望界，$O(T/n)$ & 否 & 否 \\
+Farnia 与 Ozdaglar\cite{farnia2021train} & 极小极大（GDA/PPM） & 鞍点算法稳定性 & 期望界，依赖全局光滑度 & 否 & 否 \\
+Xing 等\cite{xing2021algorithmic} & $\ell_p$ 对抗训练 & 稳定性 + 噪声平滑 & 期望界，含内层不可微项 & 否 & 否 \\
+Gao\cite{gao2023finite} & $W_p$-WDRO & 局部 Rademacher 复杂度 & 高概率静态界，无维度灾难 & 部分 & 否 \\
+Zhang 等\cite{zhang2024stability} & 两层光滑网络对抗训练 & 稳定性 + Moreau 包络 & 期望/高概率早停界 & 否 & 否 \\
+Tian 与 Mao\cite{tian2025algorithmic} & $\ell_p$ 对抗训练（PGD） & 扰动算子扩张稳定性 & 期望界，依赖全局扩张常数 & 否 & 否 \\
+Liu 等\cite{liu2025provable} & 复合 Wasserstein--KL DRO & 统计误差分解 + KL 重加权 & 静态统计界，需离线调参 & 是 & 否 \\
+\textbf{本文} & \textbf{光滑二次代价 $W_2$-WDRO} & \textbf{Schur 补稳定性 + 指数矩} & \textbf{高概率轨迹界 + 两阶段相变} & \textbf{是} & \textbf{是} \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{研究范围与主要贡献}
+
+为在严格的数学假设下建立从对偶几何到在线算法的直接映射，本文将研究范围限定如下：模糊集采用以经验分布 $\Phat$ 为中心、仅扰动连续特征的二次传输代价 $W_2$ 球及其拉格朗日对偶形式；名义损失 $\ell(\theta; (x, y))$ 关于参数 $\theta$ 与特征 $x$ 二阶连续可微，涵盖广义线性模型以及采用 Softplus 等光滑激活函数的两层神经网络（暂不涉及不可微 ReLU 激活的非光滑次微分极值分析）；外层采用一阶梯度下降，内层采用精确求解或 $K$ 步梯度上升。在此框架下，本文的主要贡献体现在四个方面：
+
+第一，建立 WDRO 代理损失的精确二阶几何刻画与近似内层误差分析。通过导出 Moreau 型对抗代理损失 $\varphi_\gamma(\theta; z)$ 的精确 Schur 补 Hessian 恒等式（引理~\ref{lem:schur}），表明外层局部光滑常数受控于 $L_{\theta\theta, t} + L_{\theta x, t}^2 / (\gamma - L_{xx, t})$。进一步证明，当内层最大化由 $K$ 步梯度上升近似求解时，步长收缩率与外层曲率放大同由内层强凹比 $\rho_{\mathrm{conc}, t} = L_{xx, t}/\gamma$ 主导（引理~\ref{lem:inexact}）。一旦参数范数膨胀迫使 $\rho_{\mathrm{conc}, t} \to 1^-$，外层曲率奇异放大与内层求解退化会同步发生，将迭代推入不稳定扩张区。
+
+第二，给出路径依赖的高概率鲁棒泛化上界与两阶段速率刻画。在全批量与小批量梯度迭代下建立拉格朗日 $W_2$-WDRO 的期望界（定理~\ref{thm:exp}）与确定性一致稳定性（引理~\ref{lem:unif_stab}），结合 McDiarmid 不等式与指数矩技术得到紧致高概率界（定理~\ref{thm:hp}），再借助一维对偶 $\nu$-网推广至原始半径约束 WDRO（推论~\ref{cor:radius}）。该上界在 $\gamma \to \infty$ 时精确退化为经典 ERM 稳定性界，并在 $\eta_t L_{\varphi, t}(\gamma) \le 2$ 与 $> 2$ 两侧呈现由 $\widetilde{O}(T/n + 1/\sqrt{n})$ 向指数增长的相变（推论~\ref{cor:tworegime}）。
+
+第三，在过参数化含噪 Logistic WDRO 模型中证明双阶段分离定理（命题~\ref{prop:twophase}）。以显式非渐近高概率界证明，当过参数化比 $(d-1)/n$ 超过阈值时，经验极小解必然突破强凹临界半径 $\norm{w} = 2\sqrt{\gamma}$，使经验风险指数趋近于零而总体风险反向发散，从而严格确立有限临界早停步数 $T^*$ 的存在性。证明同时揭示了 $W_2$-WDRO 代理损失的二次矫顽下界 $\norm{w}^2/(2\gamma) - y w^\top x$，解释了其与固定半径 $\ell_2$ 对抗训练在后期范数行为及非凹分岔震荡上的本质差异。
+
+第四，提出仅依赖训练集的在线过拟合度量 $\ROM_t$ 及两种干预算法。针对神经网络中批平均梯度导致逐样本梯度范数被系统性低估约 $\sqrt{n}$ 倍的量纲偏差，利用向量化函数式自动微分精确计算逐样本均方根梯度范数，并在对数域递推维护无量纲漂移的在线上界 $\ROM_t$。由此衍生出固定全局常数 $c_0$ 的无验证集早停算法 ROM-ES 与自适应曲率屏障算法 ROM-Reg。在 2 组高维合成数据与 3 组公开数据集上的多随机种子实验、三轴缩放律检验及相变消融全面验证了理论预言与算法有效性。
+
+全文其余部分安排如下：第 2 节介绍问题建模、强对偶约简及典型模型对光滑性假设的验证；第 3 节展开曲率放大、高概率泛化上界与双阶段分离的理论分析；第 4 节阐述在线度量 $\ROM_t$、ROM-ES 与 ROM-Reg 的算法细节及复杂度分析；第 5 节报告并深入剖析数值实验结果；第 6 节总结全文并讨论研究局限与延伸方向。
+
+% ===================== 2 问题建模与预备知识 =====================
+\section{问题建模、对偶结构与预备假设}
+
+\subsection{符号约定与原始--对偶框架}
+
+记 $\norm{\cdot}$ 为向量的欧氏范数或矩阵的谱范数，$\fnorm{\cdot}$ 为矩阵的 Frobenius 范数，$\infnorm{\cdot}$ 为向量最大绝对值范数。对实对称矩阵 $A, B$，$A \preceq B$（$A \prec B$）表示 $B - A$ 半正定（正定），$\lambda_{\max}(A)$ 表示 $A$ 的最大特征值，$s_{\min}(Z)$ 表示矩阵 $Z$ 的最小奇异值。记 $[u]_+ := \max\{u, 0\}$，$\sigma(u) := (1 + e^{-u})^{-1}$ 为标准 Sigmoid 函数，$\phi(u) := \log(1 + e^{-u})$ 为 Logistic 损失函数。
+
+设样本 $z = (x, y) \in \mathcal{Z} = \R^d \times \mathcal{Y}$ 独立同分布地采自未知总体分布 $\Prob$，观测训练集为 $S = \{z_1, \dots, z_n\} \sim \Prob^n$，对应的经验分布为 $\Phat := \frac{1}{n}\sum_{i=1}^n \delta_{z_i}$。考虑仅在连续特征空间施加二次传输惩罚的代价函数：
+\begin{equation}
+  c\big((x, y), (x_0, y_0)\big) := \frac{1}{2}\norm{x - x_0}^2 + \infty \cdot \mathbf{1}_{\{y \ne y_0\}}.
+\end{equation}
+相应的最优传输距离定义为
+\begin{equation}
+  W_c(\Qprob, \Prob') := \inf_{\pi \in \Pi(\Qprob, \Prob')} \E_{(Z, Z_0) \sim \pi}\!\big[c(Z, Z_0)\big],
+\end{equation}
+其中 $\Pi(\Qprob, \Prob')$ 为以 $\Qprob$ 和 $\Prob'$ 为边际分布的所有联合概率测度集合。给定模糊集半径 $\rho = \frac{1}{2}\varepsilon^2 > 0$，原始数据驱动 $W_2$-WDRO 优化问题写为
+\begin{equation}
+  \min_{\theta \in \Theta}\; \mathcal{R}_{\mathrm{rob}}(\theta; \Phat, \rho), \qquad
+  \mathcal{R}_{\mathrm{rob}}(\theta; \Prob', \rho) := \sup_{\Qprob : W_c(\Qprob, \Prob') \le \rho} \E_{Z \sim \Qprob}\big[\ell(\theta; Z)\big].
+  \label{eq:primal_wdro}
+\end{equation}
+
+依据 Wasserstein 分布鲁棒强对偶理论\cite{blanchet2019quantifying,gao2023distributionally,sinha2018certifying}，只要名义损失 $x \mapsto \ell(\theta; (x, y))$ 上半连续且满足至多二次增长条件，对任意参考分布 $\Prob'$ 与参数 $\theta \in \Theta$ 均有精确强对偶表示：
+\begin{equation}
+  \mathcal{R}_{\mathrm{rob}}(\theta; \Prob', \rho) = \inf_{\gamma \ge 0}\left\{ \gamma\rho + \E_{Z \sim \Prob'}\big[\varphi_\gamma(\theta; Z)\big] \right\},
+  \label{eq:strong_duality}
+\end{equation}
+其中 Moreau 型对抗代理损失定义为
+\begin{equation}
+  \varphi_\gamma(\theta; z_0) := \sup_{x \in \R^d}\left\{ \ell\big(\theta; (x, y_0)\big) - \frac{\gamma}{2}\norm{x - x_0}^2 \right\}.
+  \label{eq:surrogate_def}
+\end{equation}
+固定对偶罚参数 $\gamma > 0$ 时，定义经验与总体拉格朗日 $W_2$-WDRO 风险：
+\begin{equation}
+  \widehat{F}_\gamma(\theta; S) := \frac{1}{n}\sum_{i=1}^n \varphi_\gamma(\theta; z_i), \qquad
+  F_\gamma(\theta) := \E_{Z \sim \Prob}\big[\varphi_\gamma(\theta; Z)\big].
+\end{equation}
+
+从变分分析视角看，$\gamma \mapsto \varphi_\gamma(\theta; z_0)$ 是一族关于 $\gamma$ 仿射函数的逐点上确界，因此必为非增凸函数。当内层上确界在 $x_\gamma^*(\theta; z_0)$ 处达到时，最优传输代价 $c(x_\gamma^*, x_0) = \frac{1}{2}\norm{x_\gamma^* - x_0}^2$ 满足 $-\frac{1}{2}\norm{x_\gamma^* - x_0}^2 \in \partial_\gamma \varphi_\gamma(\theta; z_0)$。相应地，式~\eqref{eq:strong_duality} 中经验对偶最优乘子 $\hat{\gamma}(\theta) \in \arg\min_{\gamma \ge 0}\{\gamma\rho + \widehat{F}_\gamma(\theta; S)\}$ 若为严格正数，则满足互补松弛平衡 $\frac{1}{n}\sum_{i=1}^n \frac{1}{2}\norm{x_{\hat{\gamma}}^*(\theta; z_i) - x_i}^2 = \rho$。这说明罚参数 $\gamma$ 与有效扰动半径 $\varepsilon = \sqrt{2\rho}$ 呈共轭反比关系：$\gamma$ 越小，内层二次惩罚越弱，允许的样本外特征偏移越大。
+
+将原始半径约束 WDRO 的样本外鲁棒泛化间隙记为
+\begin{equation}
+  \Delta_{\mathrm{rob}}(\theta; \rho) := \mathcal{R}_{\mathrm{rob}}(\theta; \Prob, \rho) - \mathcal{R}_{\mathrm{rob}}(\theta; \Phat, \rho).
+\end{equation}
+由于对一切 $\gamma \ge 0$ 由式~\eqref{eq:strong_duality} 恒有 $\mathcal{R}_{\mathrm{rob}}(\theta; \Prob, \rho) \le \gamma\rho + F_\gamma(\theta)$，代入经验最优乘子 $\gamma = \hat{\gamma}(\theta)$ 并与 $\mathcal{R}_{\mathrm{rob}}(\theta; \Phat, \rho) = \hat{\gamma}(\theta)\rho + \widehat{F}_{\hat{\gamma}(\theta)}(\theta; S)$ 相减，线性项 $\hat{\gamma}(\theta)\rho$ 精确相消：
+\begin{equation}
+  \Delta_{\mathrm{rob}}(\theta; \rho) \le F_{\hat{\gamma}(\theta)}(\theta) - \widehat{F}_{\hat{\gamma}(\theta)}(\theta; S).
+  \label{eq:primal_dual_gap}
+\end{equation}
+式~\eqref{eq:primal_dual_gap} 将原始半径约束问题的泛化间隙完全归约到了拉格朗日代理风险的泛化间隙上：只要刻画固定 $\gamma$ 处的 $F_\gamma(\theta_T) - \widehat{F}_\gamma(\theta_T; S)$，再在 $\hat{\gamma}(\theta_T)$ 所处的紧区间上做一维覆盖，即可直接给出 $\Delta_{\mathrm{rob}}(\theta_T; \rho)$ 的高概率控制。
+
+\subsection{路径局部交叉光滑性假设及其模型验证}
+
+与依赖全局统一光滑常数的静态分析不同，本文只需沿实际优化轨迹的局部区域施加二阶光滑性假设。
+
+\begin{assumption}
+\label{assump:smooth}
+设名义损失 $\ell(\theta; (x, y))$ 关于 $(\theta, x)$ 二阶连续可微。沿算法第 $t = 0, \dots, T-1$ 步的参数轨迹凸包及其内层最坏传输点所张成的局部区域 $\Omega_t \subset \Theta \times \mathcal{Z}$ 内，存在局部常数 $L_{\theta\theta, t}, L_{\theta x, t}, L_{xx, t}, G_{\varphi, t}, G_x, M > 0$，使对所有 $(\theta, z) \in \Omega_t$ 满足：
+\begin{equation}
+  \norm{\nabla^2_{\theta\theta}\ell(\theta; z)} \le L_{\theta\theta, t},\qquad
+  \norm{\nabla^2_{\theta x}\ell(\theta; z)} \le L_{\theta x, t},\qquad
+  \norm{\nabla^2_{xx}\ell(\theta; z)} \le L_{xx, t},
+\end{equation}
+且 $\norm{\nabla_\theta \ell(\theta; z)} \le G_{\varphi, t}$，$\norm{\nabla_x \ell(\theta; z)} \le G_x$，$\varphi_\gamma(\theta; z) \in [0, M]$。当 $\gamma > L_{xx, t}$ 时，称 $\gamma - L_{xx, t} > 0$ 为第 $t$ 步的内层强凹裕度，称 $\rho_{\mathrm{conc}, t} := L_{xx, t} / \gamma \in [0, 1)$ 为第 $t$ 步的内层强凹临界比。
+\end{assumption}
+
+需要说明的是，假设~\ref{assump:smooth} 并非难以核验的抽象条件，而是可直接落到本文关注的线性与光滑浅层神经网络模型上。以下给出两类代表性模型的显式交叉光滑界：
+
+对于二分类 Logistic 回归模型 $\ell(w; (x, y)) = \phi(y w^\top x)$（$y \in \{-1, +1\}$），记 $p(x) := \sigma(-y w^\top x) \in (0, 1)$，直接求二阶偏导得
+\begin{equation}
+  \nabla^2_{ww}\ell = p(1 - p) x x^\top, \qquad
+  \nabla^2_{xx}\ell = p(1 - p) w w^\top, \qquad
+  \nabla^2_{wx}\ell = -y p I_d + p(1 - p) x w^\top.
+  \label{eq:logistic_hessians}
+\end{equation}
+由 $p(1 - p) \le \frac{1}{4}$ 立即得到精确逐点谱范数界：
+\begin{align}
+  \norm{\nabla^2_{ww}\ell} &\le \frac{1}{4}\norm{x}^2, \qquad
+  \norm{\nabla^2_{xx}\ell} = p(1 - p)\norm{w}^2 \le \frac{1}{4}\norm{w}^2, \nonumber \\
+  \norm{\nabla^2_{wx}\ell} &\le p + p(1 - p)\norm{x}\norm{w}.
+  \label{eq:logistic_smooth_bounds}
+\end{align}
+可见对 Logistic 模型而言，$\nabla^2_{xx}\ell$ 恒半正定且其上确界谱范数恰为 $\frac{1}{4}\norm{w}^2$，因此全局内层强凹的充要阈值精确等于 $\norm{w} < 2\sqrt{\gamma}$。
+
+对于隐层宽为 $H$、采用光滑 Softplus 激活 $\sigma_\beta(u) := \frac{1}{\beta}\log(1 + e^{\beta u})$（$\beta > 0$）的两层神经网络 $f_\theta(x) = a^\top \sigma_\beta(W x + b_1) + b_2$（其中 $W \in \R^{H \times d}, b_1 \in \R^H, a \in \R^H, b_2 \in \R$）配合二元交叉熵损失 $\ell(\theta; (x, y)) = \phi(\tilde{y} f_\theta(x))$（$\tilde{y} = 2y - 1 \in \{-1, +1\}$），利用 $\sigma'_\beta(u) = \sigma(\beta u) \in (0, 1)$ 与 $\sigma''_\beta(u) = \beta \sigma(\beta u)(1 - \sigma(\beta u)) \in (0, \beta/4]$，可证输入梯度与输入 Hessian 满足
+\begin{equation}
+  \norm{\nabla_x \ell(\theta; z)} \le \norm{a}\norm{W}, \qquad
+  \norm{\nabla^2_{xx}\ell(\theta; z)} \le \frac{1}{4}\norm{a}^2\norm{W}^2 + \frac{\beta}{4}\infnorm{a}\norm{W}^2.
+  \label{eq:mlp_smooth_bounds}
+\end{equation}
+在任意有界参数与特征球内，该网络关于 $(\theta, x)$ 的全部二阶偏导数块均受控于 $\fnorm{W}$、$\norm{a}$、$\norm{b_1}$ 与 $\norm{x}$ 的显式多项式，从而严格满足假设~\ref{assump:smooth}。更重要的是，式~\eqref{eq:logistic_smooth_bounds} 与式~\eqref{eq:mlp_smooth_bounds} 共同指向同一个结构事实：无论是线性模型还是光滑神经网络，内层输入曲率 $L_{xx, t}$ 都随参数范数的增大而单调抬升，成为连接优化轨迹与内层强凹崩溃的直接桥梁。
+
+% ===================== 3 理论分析 =====================
+\section{理论分析：曲率放大、高概率泛化上界与双阶段分离}
+
+\subsection{代理损失的精确 Schur 补曲率放大与内层近似误差}
+
+要解释 WDRO 为何比标准 ERM 更早丧失算法稳定性，需考察代理损失 $\varphi_\gamma(\theta; z_0)$ 关于参数 $\theta$ 的精确二阶几何。
+
+\begin{lemma}
+\label{lem:schur}
+在假设~\ref{assump:smooth} 下，若在 $(\theta, z_0)$ 处满足 $\gamma I_d \succ \nabla^2_{xx}\ell(\theta; (x, y_0))$（例如 $\gamma > L_{xx, t}$），则式~\eqref{eq:surrogate_def} 中的内层最大化存在唯一全局最优解 $x_\gamma^*(\theta; z_0)$，代理损失 $\theta \mapsto \varphi_\gamma(\theta; z_0)$ 二阶连续可微，且其梯度与精确 Hessian 为：
+\begin{equation}
+  \nabla_\theta \varphi_\gamma(\theta; z_0) = \nabla_\theta \ell\big(\theta; z_\gamma^*\big),
+\end{equation}
+\begin{equation}
+  \nabla^2_{\theta\theta}\varphi_\gamma(\theta; z_0)
+  = \nabla^2_{\theta\theta}\ell\big(\theta; z_\gamma^*\big)
+  + \underbrace{\nabla^2_{\theta x}\ell\big(\theta; z_\gamma^*\big)\!\left(\gamma I_d - \nabla^2_{xx}\ell\big(\theta; z_\gamma^*\big)\right)^{-1}\!\nabla^2_{x\theta}\ell\big(\theta; z_\gamma^*\big)}_{\mathcal{A}_\gamma(\theta; z_0) \succeq 0},
+  \label{eq:schur}
+\end{equation}
+其中 $z_\gamma^* = (x_\gamma^*(\theta; z_0), y_0)$。相应地，第 $t$ 步代理损失的局部光滑常数满足
+\begin{equation}
+  L_{\varphi, t}(\gamma) \le L_{\theta\theta, t} + \frac{L_{\theta x, t}^2}{\gamma - L_{xx, t}}.
+  \label{eq:Lphi_bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定 $(\theta, z_0)$，记内层目标 $g(x) := \ell(\theta; (x, y_0)) - \frac{\gamma}{2}\norm{x - x_0}^2$。由 $\gamma > L_{xx, t}$ 可知 $\nabla^2_{xx}g(x) \preceq (L_{xx, t} - \gamma)I_d \prec 0$，故 $g(x)$ 在 $\R^d$ 上严格强凹，存在唯一全局最大值点 $x_\gamma^*(\theta; z_0)$，满足一阶条件
+\begin{equation}
+  H(\theta, x_\gamma^*) := \nabla_x \ell\big(\theta; (x_\gamma^*, y_0)\big) - \gamma(x_\gamma^* - x_0) = 0.
+  \label{eq:inner_foc}
+\end{equation}
+因为最大值点唯一，由 Danskin 定理立得 $\nabla_\theta \varphi_\gamma(\theta; z_0) = \nabla_\theta \ell(\theta; z_\gamma^*)$。再考察隐函数方程 $H(\theta, x) = 0$，其关于 $x$ 的雅可比块 $\frac{\partial H}{\partial x}(\theta, x_\gamma^*) = \nabla^2_{xx}\ell(\theta; z_\gamma^*) - \gamma I_d$ 负定可逆。由隐函数定理知映射 $\theta \mapsto x_\gamma^*(\theta; z_0)$ 连续可微，且雅可比矩阵为
+\begin{equation}
+  \frac{\partial x_\gamma^*}{\partial \theta} = \left(\gamma I_d - \nabla^2_{xx}\ell(\theta; z_\gamma^*)\right)^{-1}\nabla^2_{x\theta}\ell(\theta; z_\gamma^*).
+  \label{eq:implicit_jac}
+\end{equation}
+对 $\nabla_\theta \varphi_\gamma(\theta; z_0) = \nabla_\theta \ell(\theta; (x_\gamma^*(\theta; z_0), y_0))$ 再次求导并应用链式法则，即得精确恒等式~\eqref{eq:schur}。由于 $\nabla^2_{\theta x}\ell = (\nabla^2_{x\theta}\ell)^\top$ 且 $(\gamma I_d - \nabla^2_{xx}\ell)^{-1} \succ 0$，附加矩阵 $\mathcal{A}_\gamma(\theta; z_0)$ 恒为对称半正定矩阵。对其取谱范数并利用 $\lambda_{\max}((\gamma I_d - \nabla^2_{xx}\ell)^{-1}) \le (\gamma - L_{xx, t})^{-1}$，即证式~\eqref{eq:Lphi_bound}。
+\end{proof}
+
+引理~\ref{lem:schur} 揭示了 $W_2$-WDRO 代理损失的一个非对称几何性质：对偶重构不仅通过最坏传输点 $z_\gamma^*$ 改变了名义曲率的评估位置，而且由于 $\mathcal{A}_\gamma(\theta; z_0) \succeq 0$，它必然在每个方向上严格抬高（至少不降低）外层 Hessian 的曲率。即便名义损失 $\ell(\theta; z)$ 关于 $\theta$ 凸且具有良好的初始光滑度，只要训练后期参数范数增大使得内层数据曲率 $L_{xx, t}$ 迫近 $\gamma$（即 $\rho_{\mathrm{conc}, t} = L_{xx, t}/\gamma \to 1^-$），分母 $\gamma - L_{xx, t}$ 就会趋近于零，引起对抗曲率放大项 $\mathcal{A}_\gamma$ 的奇异抬升。
+
+在实际的非凸神经网络训练中，内层最大化~\eqref{eq:surrogate_def} 通常无法闭式求解，而是从 $x^{(0)} = x_0$ 出发执行 $K$ 步梯度上升：
+\begin{equation}
+  x^{(k+1)} = x^{(k)} + \alpha_{\mathrm{in}}\Big(\nabla_x \ell\big(\theta; (x^{(k)}, y_0)\big) - \gamma(x^{(k)} - x_0)\Big), \qquad k = 0, 1, \dots, K-1.
+  \label{eq:inner_ga}
+\end{equation}
+下述引理定量刻画有限步内层求解引入的外层梯度偏差，并表明同一临界比 $\rho_{\mathrm{conc}, t}$ 同时控制了内层求解精度。
+
+\begin{lemma}
+\label{lem:inexact}
+在假设~\ref{assump:smooth} 与 $\gamma > L_{xx, t}$ 下，取内层步长 $\alpha_{\mathrm{in}} \in (0, 2/(\gamma + L_{xx, t}))$，定义单步收缩因子
+\begin{equation}
+  q_t(\alpha_{\mathrm{in}}) := \max\!\big\{\left|1 - \alpha_{\mathrm{in}}(\gamma - L_{xx, t})\right|,\; \left|1 - \alpha_{\mathrm{in}}(\gamma + L_{xx, t})\right|\big\} < 1.
+\end{equation}
+则经 $K$ 步梯度上升~\eqref{eq:inner_ga} 得到的近似最坏点 $x^{(K)}$ 满足线性收敛界与外层梯度误差界：
+\begin{align}
+  \norm{x^{(K)} - x_\gamma^*(\theta; z_0)} &\le \frac{G_x}{\gamma}\,q_t(\alpha_{\mathrm{in}})^K, \nonumber \\
+  \norm{\nabla_\theta \ell\big(\theta; (x^{(K)}, y_0)\big) - \nabla_\theta \varphi_\gamma(\theta; z_0)} &\le \frac{L_{\theta x, t} G_x}{\gamma}\,q_t(\alpha_{\mathrm{in}})^K =: \epsilon_{\mathrm{in}, t}(K).
+  \label{eq:inexact_err}
+\end{align}
+特别地，当取最优常步长 $\alpha_{\mathrm{in}}^* = 1/\gamma$ 时，收缩因子达到精确极小值 $q_t(1/\gamma) = L_{xx, t}/\gamma = \rho_{\mathrm{conc}, t}$。
+\end{lemma}
+
+由强凹光滑目标的一阶梯度上升线性收敛性质与假设~\ref{assump:smooth} 中的交叉光滑界可直接证得引理~\ref{lem:inexact}。将引理~\ref{lem:schur} 与引理~\ref{lem:inexact} 并置观察，可以发现内层强凹临界比 $\rho_{\mathrm{conc}, t} = L_{xx, t}/\gamma$ 具有双重控制作用：当 $\rho_{\mathrm{conc}, t} \ll 1$ 时，不仅 Schur 补放大因子 $(1 - \rho_{\mathrm{conc}, t})^{-1}$ 接近 1，内层梯度上升也以几何速率 $\rho_{\mathrm{conc}, t}^K$ 迅速收敛，较小的步数（如 $K = 8$）即可使近似误差 $\epsilon_{\mathrm{in}, t}(K)$ 降至可忽略量级；而当 $\rho_{\mathrm{conc}, t} \to 1^-$ 时，外层曲率爆炸与内层收敛停滞会同时出现，进一步放大非凸 WDRO 在训练后期的不稳定性。
+
+\subsection{路径依赖的期望与高概率鲁棒泛化上界}
+
+考虑步长为 $\{\eta_t\}_{t=0}^{T-1}$、批大小为 $B \in \{1, \dots, n\}$（无放回均匀采样，涵盖单样本 SGD 与全批量 GD）的梯度迭代算法 $\mathcal{A}_\gamma$：
+\begin{equation}
+  \theta_{t+1} = \theta_t - \frac{\eta_t}{B}\sum_{j \in \mathcal{B}_t} \nabla_\theta \varphi_\gamma(\theta_t; z_j).
+  \label{eq:wdro_sgd}
+\end{equation}
+结合引理~\ref{lem:schur} 中的局部光滑常数 $L_{\varphi, t}(\gamma)$，定义第 $t$ 步单样本更新映射的扩张系数与有效缩放因子：
+\begin{equation}
+  \kappa_t(\gamma) := \begin{cases}
+    \max\{1,\; \eta_t L_{\varphi, t}(\gamma) - 1\}, & \text{若 }\ell(\cdot; z)\text{ 关于 }\theta\text{ 凸}, \\
+    1 + \eta_t L_{\varphi, t}(\gamma), & \text{若 }\ell(\cdot; z)\text{ 为一般非凸函数},
+  \end{cases}
+  \label{eq:kappa_def}
+\end{equation}
+以及
+\begin{equation}
+  \tilde{\kappa}_t(\gamma) := \left(1 - \frac{1}{n}\right)\kappa_t(\gamma) + \frac{1}{n}.
+\end{equation}
+
+\begin{theorem}
+\label{thm:exp}
+在假设~\ref{assump:smooth} 与 $\gamma > \max_{0 \le t < T} L_{xx, t}$ 下，经 $T$ 步迭代~\eqref{eq:wdro_sgd} 输出的模型 $\theta_T = \mathcal{A}_\gamma(S)$ 满足
+\begin{equation}
+  \left|\E_{S, \mathcal{A}_\gamma}\!\big[F_\gamma(\theta_T) - \widehat{F}_\gamma(\theta_T; S)\big]\right|
+  \le \inf_{0 \le t_0 \le T}\left\{\frac{M B t_0}{n} + \frac{2 G_{\varphi, T}}{n}\sum_{t=t_0}^{T-1}\left(\prod_{k=t+1}^{T-1}\tilde{\kappa}_k(\gamma)\right)\eta_t G_{\varphi, t}\right\},
+  \label{eq:exp_bound}
+\end{equation}
+其中当 $B = n$（确定性全批量梯度下降）时取 $t_0 = 0$。
+\end{theorem}
+
+\begin{proof}
+构造相邻训练集 $S$ 与 $S^{(i)}$，两者仅在第 $i$ 个样本处不同（将 $z_i$ 替换为独立同分布样本 $z_i'$），并共享相同的初始点 $\theta_0 = \theta_0'$ 与批采样序列 $\{\mathcal{B}_t\}_{t=0}^{T-1}$。记 $\theta_t = \mathcal{A}_{\gamma, t}(S)$、$\theta_t' = \mathcal{A}_{\gamma, t}(S^{(i)})$ 及参数偏差 $\delta_t := \norm{\theta_t - \theta_t'}$。由经典的 replace-one 对称化恒等式：
+\begin{equation}
+  \E_{S, \mathcal{A}_\gamma}\!\big[F_\gamma(\theta_T) - \widehat{F}_\gamma(\theta_T; S)\big]
+  = \frac{1}{n}\sum_{i=1}^n \E_{S, z_i', \mathcal{A}_\gamma}\!\big[\varphi_\gamma(\theta_T; z_i') - \varphi_\gamma(\theta_T'; z_i')\big].
+\end{equation}
+记单样本梯度更新映射 $G_{t, z}(\theta) := \theta - \eta_t \nabla_\theta \varphi_\gamma(\theta; z)$。若 $\ell(\cdot; z)$ 关于 $\theta$ 凸，则逐点上确界 $\varphi_\gamma(\cdot; z)$ 同样关于 $\theta$ 凸，结合引理~\ref{lem:schur} 在第 $t$ 步凸包内满足 $0 \preceq \nabla^2_{\theta\theta}\varphi_\gamma(\theta; z) \preceq L_{\varphi, t}(\gamma)I$。由微积分基本定理，沿连接 $\theta_t$ 与 $\theta_t'$ 的线段积分可得 Jacobian 谱范数上界 $\norm{I - \eta_t \nabla^2_{\theta\theta}\varphi_\gamma} \le \max\{1, \eta_t L_{\varphi, t}(\gamma) - 1\} = \kappa_t(\gamma)$；在一般非凸情形下直接由三角不等式得 $\norm{I - \eta_t \nabla^2_{\theta\theta}\varphi_\gamma} \le 1 + \eta_t L_{\varphi, t}(\gamma) = \kappa_t(\gamma)$。因此对任意共享样本 $j \ne i$ 恒有 $\norm{G_{t, z_j}(\theta_t) - G_{t, z_j}(\theta_t')} \le \kappa_t(\gamma)\delta_t$。
+
+记事件 $\mathcal{E}$ 为前 $t_0$ 步采样均未抽中样本 $i$，由联合界有 $\Prob(\mathcal{E}^c) \le B t_0 / n$，且在 $\mathcal{E}$ 上确定性地满足 $\delta_{t_0} = 0$。对 $t \ge t_0$ 分两种情况考察一步递推：
+若 $i \notin \mathcal{B}_t$（发生概率为 $1 - B/n$），所有样本均为共享样本，故 $\delta_{t+1} \le \kappa_t(\gamma)\delta_t$；
+若 $i \in \mathcal{B}_t$（发生概率为 $B/n$），将批均值拆分为 $B - 1$ 个共享样本与 1 个相异样本，利用 Danskin 定理与 $\norm{\nabla_\theta \ell} \le G_{\varphi, t}$ 得到
+\begin{equation}
+  \delta_{t+1} \le \frac{B-1}{B}\kappa_t(\gamma)\delta_t + \frac{1}{B}\delta_t + \frac{2\eta_t G_{\varphi, t}}{B}.
+\end{equation}
+对采样 $\mathcal{B}_t$ 取条件期望并合并系数：
+\begin{align}
+  \E[\delta_{t+1} \mid \mathcal{E}]
+  &\le \left[\left(1 - \frac{B}{n}\right)\kappa_t(\gamma) + \frac{B-1}{n}\kappa_t(\gamma) + \frac{1}{n}\right]\E[\delta_t \mid \mathcal{E}] + \frac{2\eta_t G_{\varphi, t}}{n} \nonumber \\
+  &= \tilde{\kappa}_t(\gamma)\E[\delta_t \mid \mathcal{E}] + \frac{2\eta_t G_{\varphi, t}}{n}.
+\end{align}
+从 $\delta_{t_0} = 0$ 递归展开至 $T$，并在 $\mathcal{E}^c$ 上利用有界性 $|\varphi_\gamma(\theta_T; z_i') - \varphi_\gamma(\theta_T'; z_i')| \le M$、在 $\mathcal{E}$ 上利用 $G_{\varphi, T}$-Lipschitz 连续性合并两项，最后对 $t_0 \in \{0, \dots, T\}$ 取下确界即证式~\eqref{eq:exp_bound}。
+\end{proof}
+
+当 $\gamma \to \infty$（对应模糊集半径 $\rho \to 0$，问题退化为标准 ERM）时，Schur 补放大项 $\mathcal{A}_\gamma \to 0$ 且 $L_{\varphi, t}(\gamma) \to L_{\theta\theta, t}$，定理~\ref{thm:exp} 平滑退化为 Hardt 等人\cite{hardt2016train}的经典 SGD 稳定性界。与之相对，只要 $\gamma$ 有限且训练后期 $L_{xx, t}$ 逼近 $\gamma$，即使名义损失严格凸，一旦 $\eta_t L_{\varphi, t}(\gamma)$ 跨过阈值 2，$\tilde{\kappa}_t(\gamma)$ 便跃升至大于 1，连乘因子使稳定性上界由线性累积转入指数增长。
+
+对于确定性全批量梯度下降（$B = n$），相邻数据集上的参数偏差控制不依赖随机批采样，可直接给出确定性一致稳定性，并可无缝纳入引理~\ref{lem:inexact} 中的有限步内层近似误差。
+
+\begin{lemma}
+\label{lem:unif_stab}
+设全批量梯度下降算法 $\mathcal{A}_\gamma$ 从固定初始化 $\theta_0$ 迭代 $T$ 步。在假设~\ref{assump:smooth} 与 $\gamma > \max_{0 \le t < T} L_{xx, t}$ 下，对任意相邻数据集 $S, S^{(i)}$ 及任意 $z \in \mathcal{Z}$，均满足确定性一致参数稳定性与一致损失稳定性：
+\begin{equation}
+  \norm{\mathcal{A}_\gamma(S) - \mathcal{A}_\gamma(S^{(i)})} \le \delta_T(\gamma) := \frac{2}{n}\sum_{t=0}^{T-1}\left(\prod_{k=t+1}^{T-1}\tilde{\kappa}_k(\gamma)\right)\eta_t G_{\varphi, t},
+  \label{eq:unif_param}
+\end{equation}
+\begin{equation}
+  \sup_{z \in \mathcal{Z}}\left|\varphi_\gamma(\mathcal{A}_\gamma(S); z) - \varphi_\gamma(\mathcal{A}_\gamma(S^{(i)}); z)\right| \le \beta_T(\gamma) := G_{\varphi, T}\,\delta_T(\gamma).
+  \label{eq:unif_loss}
+\end{equation}
+若每步内层最大化改由引理~\ref{lem:inexact} 所述的 $K$ 步梯度上升求解（记算法为 $\widetilde{\mathcal{A}}_\gamma^{(K)}$），则上述参数与损失稳定性常数仅增加内层近似项，即
+\begin{equation}
+  \delta_T^{(K)}(\gamma) := \delta_T(\gamma) + 2\sum_{t=0}^{T-1}\left(\prod_{k=t+1}^{T-1}\tilde{\kappa}_k(\gamma)\right)\eta_t \epsilon_{\mathrm{in}, t}(K),
+  \qquad \beta_T^{(K)}(\gamma) := G_{\varphi, T}\,\delta_T^{(K)}(\gamma).
+  \label{eq:inexact_stab}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对于精确内层求解，在定理~\ref{thm:exp} 的一步分解中令 $B = n$，此时 $i \in \mathcal{B}_t$ 必然成立，无需对批采样取期望，确定性地有 $\delta_{t+1} \le \tilde{\kappa}_t(\gamma)\delta_t + 2\eta_t G_{\varphi, t}/n$。从 $\delta_0 = 0$ 展开至 $T$ 再利用 $\varphi_\gamma(\cdot; z)$ 的 $G_{\varphi, T}$-Lipschitz 性质即证式~\eqref{eq:unif_param}--\eqref{eq:unif_loss}。对于 $K$ 步近似求解，在相邻轨迹 $\tilde{\theta}_t, \tilde{\theta}_t'$ 的每步更新差中对每个共享样本 $j \ne i$ 加减精确代理梯度 $\nabla_\theta \varphi_\gamma(\tilde{\theta}_t; z_j)$ 与 $\nabla_\theta \varphi_\gamma(\tilde{\theta}_t'; z_j)$，结合引理~\ref{lem:inexact} 与三角不等式得
+\begin{align}
+  \tilde{\delta}_{t+1}
+  &\le \frac{n-1}{n}\left(\kappa_t(\gamma)\tilde{\delta}_t + 2\eta_t \epsilon_{\mathrm{in}, t}(K)\right) + \frac{1}{n}\tilde{\delta}_t + \frac{2\eta_t G_{\varphi, t}}{n} \nonumber \\
+  &\le \tilde{\kappa}_t(\gamma)\tilde{\delta}_t + \frac{2\eta_t G_{\varphi, t}}{n} + 2\eta_t \epsilon_{\mathrm{in}, t}(K).
+  \label{eq:inexact_rec}
+\end{align}
+从 $\tilde{\delta}_0 = 0$ 展开至 $T$ 即得式~\eqref{eq:inexact_stab}。
+\end{proof}
+
+式~\eqref{eq:inexact_stab} 给出了内层迭代次数 $K$ 的清晰选取准则：只要满足 $\epsilon_{\mathrm{in}, t}(K) \le G_{\varphi, t}/n$，即 $K \ge \ln(n L_{\theta x, t} G_x / (\gamma G_{\varphi, t})) / \ln(1 / q_t(\alpha_{\mathrm{in}}))$，近似内层求解引入的稳定性增量便与精确解的 $O(1/n)$ 项同阶。反之，当优化进入 $\rho_{\mathrm{conc}, t} \to 1^-$ 区域时，$\ln(1 / q_t(\alpha_{\mathrm{in}})) \to 0$，所需内层步数迅速发散，固定 $K$ 步求解器的误差项会随累乘因子一并放大。
+
+依托引理~\ref{lem:unif_stab} 的确定性一致稳定性，可将期望界升级为高概率泛化上界。
+
+\begin{theorem}
+\label{thm:hp}
+在引理~\ref{lem:unif_stab} 的条件下，对任意置信水平 $\delta \in (0, 1)$，记 $\theta_T = \mathcal{A}_\gamma(S)$，以下两个高概率界均以至少 $1 - \delta$ 的概率（关于训练样本 $S \sim \Prob^n$）成立：
+\begin{enumerate}
+  \item 初等 McDiarmid 上界：
+  \begin{equation}
+    F_\gamma(\theta_T) - \widehat{F}_\gamma(\theta_T; S) \le \beta_T(\gamma) + \left(2n\beta_T(\gamma) + M\right)\sqrt{\frac{\ln(1/\delta)}{2n}}.
+    \label{eq:mcdiarmid}
+  \end{equation}
+  \item 紧致指数矩上界：存在绝对常数 $C > 0$，使得
+  \begin{equation}
+    F_\gamma(\theta_T) - \widehat{F}_\gamma(\theta_T; S) \le C\left(\beta_T(\gamma)\ln(n)\ln\!\left(\frac{1}{\delta}\right) + M\sqrt{\frac{\ln(1/\delta)}{n}}\right).
+    \label{eq:bkz}
+  \end{equation}
+\end{enumerate}
+若采用 $K$ 步近似内层求解器 $\widetilde{\mathcal{A}}_\gamma^{(K)}$，将上式中的 $\beta_T(\gamma)$ 替换为 $\beta_T^{(K)}(\gamma)$ 结论仍然成立。
+\end{theorem}
+
+\begin{proof}
+记泛化间隙函数 $D(S) := F_\gamma(\mathcal{A}_\gamma(S)) - \widehat{F}_\gamma(\mathcal{A}_\gamma(S); S)$。由 replace-one 对称化恒等式与引理~\ref{lem:unif_stab} 得 $\E_S[D(S)] \le \beta_T(\gamma)$。对仅在第 $i$ 个样本处不同的相邻数据集 $S, S^{(i)}$，总体风险满足 $|F_\gamma(\mathcal{A}_\gamma(S)) - F_\gamma(\mathcal{A}_\gamma(S^{(i)}))| \le \beta_T(\gamma)$，经验风险满足
+\begin{align}
+  \left|\widehat{F}_\gamma(\mathcal{A}_\gamma(S); S) - \widehat{F}_\gamma(\mathcal{A}_\gamma(S^{(i)}); S^{(i)})\right|
+  &\le \frac{1}{n}\sum_{j \ne i}\left|\varphi_\gamma(\mathcal{A}_\gamma(S); z_j) - \varphi_\gamma(\mathcal{A}_\gamma(S^{(i)}); z_j)\right| + \frac{M}{n} \nonumber \\
+  &\le \frac{n-1}{n}\beta_T(\gamma) + \frac{M}{n} \le \beta_T(\gamma) + \frac{M}{n}.
+\end{align}
+由三角不等式得有界差分 $|D(S) - D(S^{(i)})| \le c_i := 2\beta_T(\gamma) + M/n$。应用 McDiarmid 集中不等式 $\Prob(D(S) - \E_S[D(S)] \ge u) \le \exp\big(-2u^2 / \sum_{i=1}^n c_i^2\big)$，令右端等于 $\delta$ 并解出 $u$，结合期望上界即证式~\eqref{eq:mcdiarmid}。
+
+进一步，由于 $\mathcal{A}_\gamma$ 关于取值在 $[0, M]$ 内的代理损失 $\varphi_\gamma(\cdot; z)$ 满足确定性 $\beta_T(\gamma)$-一致稳定性，直接应用 Bousquet、Klochkov 与 Zhivotovskiy\cite{bousquet2020sharper}的定理 4（稳定算法的高阶指数矩集中不等式），可将 McDiarmid 界中随 $\sqrt{n}$ 退化的因子 $\sqrt{2n\ln(1/\delta)}\,\beta_T(\gamma)$ 改进为近最优的对数因子 $\beta_T(\gamma)\ln(n)\ln(1/\delta)$，即得式~\eqref{eq:bkz}。近似求解情形只需将一致稳定性常数替换为 $\beta_T^{(K)}(\gamma)$，推导完全平行。
+\end{proof}
+
+结合式~\eqref{eq:primal_dual_gap} 与一维对偶覆盖，定理~\ref{thm:hp} 可直接推广至原始半径约束 $W_2$-WDRO。
+
+\begin{corollary}
+\label{cor:radius}
+设 $\theta_T = \mathcal{A}_{\gamma_0}(S)$ 由固定乘子 $\gamma_0 > \max_{0 \le t < T} L_{xx, t}$ 训练得到，其经验半径对偶最优解 $\hat{\gamma}_T \in \arg\min_{\gamma \ge 0}\{\gamma\rho + \widehat{F}_\gamma(\theta_T; S)\}$ 以全概率落于紧区间 $[\gamma_{\min}, \gamma_{\max}]$（$\gamma_{\min} > 0$）。记对偶 Lipschitz 常数 $L_\gamma := G_x^2/(2\gamma_{\min}^2)$ 与一维覆盖数 $N_n := \lceil L_\gamma(\gamma_{\max} - \gamma_{\min})\sqrt{n} \rceil$。则存在绝对常数 $C > 0$，对任意 $\delta \in (0, 1)$，以至少 $1 - \delta$ 的概率成立：
+\begin{equation}
+  \Delta_{\mathrm{rob}}(\theta_T; \rho) \le C\left(\beta_T(\gamma_0)\ln(n)\ln\!\left(\frac{N_n}{\delta}\right) + M\sqrt{\frac{\ln(N_n/\delta)}{n}}\right) + \frac{1}{\sqrt{n}}.
+  \label{eq:radius_bound}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+对任意 $\gamma \in [\gamma_{\min}, \gamma_{\max}]$ 及内层最优解 $x_\gamma^*$，由一阶必要条件 $\nabla_x \ell(\theta; (x_\gamma^*, y_0)) = \gamma(x_\gamma^* - x_0)$ 知二次传输代价一致有界：
+\begin{equation}
+  c(x_\gamma^*, x_0) = \frac{\norm{\nabla_x \ell(\theta; (x_\gamma^*, y_0))}^2}{2\gamma^2} \le \frac{G_x^2}{2\gamma_{\min}^2} = L_\gamma.
+\end{equation}
+由凸函数的包络定理，$-c(x_\gamma^*, x_0)$ 是凸函数 $\gamma \mapsto \varphi_\gamma(\theta; z_0)$ 的次梯度，因此对一切 $\gamma_1, \gamma_2 \in [\gamma_{\min}, \gamma_{\max}]$ 有 $|\varphi_{\gamma_1}(\theta; z_0) - \varphi_{\gamma_2}(\theta; z_0)| \le L_\gamma|\gamma_1 - \gamma_2|$，从而 $F_\gamma(\theta)$ 与 $\widehat{F}_\gamma(\theta; S)$ 关于 $\gamma$ 均 $L_\gamma$-Lipschitz。
+
+对任意固定评估乘子 $\gamma' \in [\gamma_{\min}, \gamma_{\max}]$，输出参数 $\theta_T = \mathcal{A}_{\gamma_0}(S)$ 的参数稳定性仅由训练乘子 $\gamma_0$ 控制，即 $\norm{\mathcal{A}_{\gamma_0}(S) - \mathcal{A}_{\gamma_0}(S^{(i)})} \le \delta_T(\gamma_0)$；又由 Danskin 定理与 $\norm{\nabla_\theta \ell} \le G_{\varphi, T}$，评估代理损失 $\varphi_{\gamma'}(\mathcal{A}_{\gamma_0}(S); z)$ 仍具有相同的一致损失稳定性常数 $\beta_T(\gamma_0) = G_{\varphi, T}\delta_T(\gamma_0)$。在 $[\gamma_{\min}, \gamma_{\max}]$ 上构造间距为 $2\nu$ 的均匀网格 $\mathcal{N}_\nu$，取 $\nu := 1/(2 L_\gamma \sqrt{n})$，网格规模为 $|\mathcal{N}_\nu| = N_n$。对每个格点 $\gamma' \in \mathcal{N}_\nu$ 施加置信度 $1 - \delta/N_n$ 的定理~\ref{thm:hp} 并取联合界，再取距 $\hat{\gamma}_T$ 最近的格点 $\gamma'$（满足 $|\hat{\gamma}_T - \gamma'| \le \nu$），结合式~\eqref{eq:primal_dual_gap} 得
+\begin{equation}
+  \Delta_{\mathrm{rob}}(\theta_T; \rho) \le \big(F_{\gamma'}(\theta_T) - \widehat{F}_{\gamma'}(\theta_T; S)\big) + 2 L_\gamma \nu,
+\end{equation}
+代入 $2 L_\gamma \nu = 1/\sqrt{n}$ 证毕。
+\end{proof}
+
+由于覆盖区间仅为一维标量 $\gamma$，式~\eqref{eq:radius_bound} 引入的覆盖复杂度代价仅为对数项 $\ln N_n = O(\ln n)$，不引入任何与特征维度 $d$ 相关的指数因子。基于定理~\ref{thm:hp}，还可进一步显式刻画两阶段泛化速率的临界转换。
+
+\begin{corollary}
+\label{cor:tworegime}
+在定理~\ref{thm:hp} 下设 $\ell(\cdot; z)$ 关于 $\theta$ 凸、常步长 $\eta_t \equiv \eta$ 且沿轨迹满足一致梯度界 $G_{\varphi, t} \le G$。
+\begin{enumerate}
+  \item 若前 $T$ 步始终保持在非扩张区内，即 $\max_{0 \le t < T} \eta L_{\varphi, t}(\gamma) \le 2$，则 $\beta_T(\gamma) \le 2\eta G^2 T / n$，从而以至少 $1 - \delta$ 的概率有
+  \begin{equation}
+    F_\gamma(\theta_T) - \widehat{F}_\gamma(\theta_T; S) \le C\left(\frac{2\eta G^2 T \ln n}{n}\ln\!\left(\frac{1}{\delta}\right) + M\sqrt{\frac{\ln(1/\delta)}{n}}\right).
+    \label{eq:phase1_rate}
+  \end{equation}
+  当迭代步数取 $T = \Theta(\sqrt{n}/\ln n)$ 时，稳定性项与统计集中项平衡，泛化间隙达到 $\widetilde{O}(n^{-1/2})$ 速率。
+  \item 若自第 $T_0 < T$ 步起，参数增长压缩内层强凹裕度使 $\eta L_{\varphi, t}(\gamma) \ge 2 + \Delta_L$（$\Delta_L > 0$）对所有 $t \in [T_0, T-1]$ 成立，则记 $\tilde{\Delta}_L := (1 - 1/n)\Delta_L > 0$，稳定性上界中的累乘因子按过练步数 $T - T_0$ 指数放大：
+  \begin{equation}
+    \prod_{k=T_0}^{T-1}\tilde{\kappa}_k(\gamma) \ge (1 + \tilde{\Delta}_L)^{T - T_0},
+  \end{equation}
+  使高概率上界由线性增长 $O(T/n)$ 跃迁为指数失稳区。
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+在条件 1 下，式~\eqref{eq:kappa_def} 给出 $\kappa_t(\gamma) = \max\{1, \eta L_{\varphi, t}(\gamma) - 1\} = 1$，故 $\tilde{\kappa}_t(\gamma) = 1$ 对一切 $t < T$ 成立。代入式~\eqref{eq:unif_param}--\eqref{eq:unif_loss} 得 $\beta_T(\gamma) \le 2\eta G^2 T / n$，再代入式~\eqref{eq:bkz} 即证式~\eqref{eq:phase1_rate}。在条件 2 下，对所有 $k \in [T_0, T-1]$ 有 $\kappa_k(\gamma) \ge 1 + \Delta_L$，从而 $\tilde{\kappa}_k(\gamma) = (1 - 1/n)\kappa_k(\gamma) + 1/n \ge 1 + \tilde{\Delta}_L$，连乘 $T - T_0$ 项即证结论。
+\end{proof}
+
+与既有文献对比可以看出，Gao\cite{gao2023finite}的有限样本泛化界刻画的是给定范数球或参数类上与优化路径无关的一致收敛速率，虽然摆脱了维度灾难，却无法区分同一模型在 $T = T^*$（早停点）与 $T \gg T^*$（过练末轮）处的泛化差异；Tian 与 Mao\cite{tian2025algorithmic}面向 $\ell_p$-PGD 对抗训练引入了全局扰动扩张常数，但该常数难以随训练进程实时测量。定理~\ref{thm:hp} 与推论~\ref{cor:tworegime} 将内层强凹裕度 $\gamma - L_{xx, t}$ 显式嵌入路径稳定性递推中，既保留了无维度灾难的统计收敛速率，又从动力学上指明了由步长 $\eta_t$ 与 Schur 补曲率 $L_{\varphi, t}(\gamma)$ 共同决定的相变边界。
+
+\subsection{过参数化 Logistic WDRO 的双阶段分离定理}
+
+定理~\ref{thm:hp} 给出了鲁棒泛化间隙的上界。为了验证由内层强凹崩溃触发的双阶段分离确实发生于真实风险本身、而非上界松弛造成的人为现象，下面在可控高维含噪二分类模型中建立显式非渐近下界与分离定理。
+
+设真实标签 $\tilde{y} \sim \mathrm{Unif}\{-1, +1\}$，特征向量 $x = \mu\tilde{y}e_1 + \sigma\xi \in \R^d$，其中信号强度 $\mu > 0$，噪声 $\xi = (0, \xi_\perp)$ 位于正交于 $e_1$ 的 $(d - 1)$ 维子空间且 $\xi_\perp \sim \mathcal{N}(0, I_{d-1})$。观测标签以固定概率 $p \in (0, 1/4)$ 独立翻转，即 $\Prob(y = -\tilde{y} \mid \tilde{y}) = p$。记训练集中的翻转样本子集为 $S_{\mathrm{flip}} := \{i : y_i = -\tilde{y}_i\}$，干净子集为 $S_{\mathrm{clean}} := \{i : y_i = \tilde{y}_i\}$，经验翻转比为 $\hat{p} := |S_{\mathrm{flip}}| / n$。使用线性分类器 $w = (w_1, w_\perp) \in \R \times \R^{d-1}$ 与 Logistic 损失 $\ell(w; (x, y)) = \phi(y w^\top x)$。
+
+\begin{proposition}
+\label{prop:twophase}
+在上述高维模型与固定罚参数 $\gamma > 0$ 下，以下四项结论成立：
+\begin{enumerate}
+  \item 对任意 $w \in \R^d$ 与 $(x, y)$，内层最大化精确归约为一维紧区间优化：
+  \begin{equation}
+    \varphi_\gamma(w; (x, y)) = \max_{\alpha \in [0, \norm{w}/\gamma]}\left\{\log\!\left(1 + e^{-y w^\top x + \alpha\norm{w}}\right) - \frac{\gamma}{2}\alpha^2\right\},
+    \label{eq:prop_1d}
+  \end{equation}
+  内层目标全局强凹的充要条件为 $\norm{w} < 2\sqrt{\gamma}$。代理损失关于 $w$ 凸且矫顽，逐点满足 $\varphi_\gamma(w; (x, y)) > \norm{w}^2/(2\gamma) - y w^\top x$，且总体风险对任意 $w \in \R^d$ 恒有下界 $F_\gamma(w) \ge p\norm{w}^2/(2\gamma)$。
+  \item 在初始化 $w_0 = 0$ 处有 $\widehat{F}_\gamma(0; S) = F_\gamma(0) = \log 2$。若 $\hat{p} < 1/2$，则存在步长 $\eta_0 > 0$，使首步迭代 $w_1 = -\eta_0 \nabla_w \widehat{F}_\gamma(0; S)$ 保持 $\norm{w_1} < 2\sqrt{\gamma}$ 且同时严格降低经验与总体风险：$F_\gamma(w_1) < \log 2$、$\widehat{F}_\gamma(w_1; S) < \log 2$。
+  \item 若过参数化比满足
+  \begin{equation}
+    \frac{d - 1}{n} \ge \max\!\left\{4,\; \frac{128\ln 2}{\gamma\sigma^2},\; \frac{64\ln(8/p)}{\gamma\sigma^2},\; \frac{262144}{p^2\gamma\sigma^2}\right\},
+    \label{eq:overparam_cond}
+  \end{equation}
+  则以至少 $1 - 2e^{-np^2/2} - 2e^{-(d-1)/2} - e^{-(\sqrt{d-1}-\sqrt{n})^2/8}$ 的概率，全局经验极小解 $w_\gamma^* \in \arg\min_w \widehat{F}_\gamma(w; S)$ 存在且有限，并同时满足
+  \begin{align}
+    \widehat{F}_\gamma(w_\gamma^*; S) &\le \exp\!\left(-\frac{\gamma\sigma^2}{32}\cdot\frac{d-1}{n}\right), \nonumber \\
+    \norm{w_\gamma^*} &> \frac{\gamma\sigma\sqrt{p}}{182}\sqrt{\frac{d-1}{n}} > 2\sqrt{\gamma}, \qquad
+    F_\gamma(w_\gamma^*) \ge \frac{p^2\gamma\sigma^2}{65536}\cdot\frac{d-1}{n} \ge 4.
+    \label{eq:prop_phase2}
+  \end{align}
+  \item 在结论 3 的高概率事件上，对任意从 $w_0 = 0$ 出发、首步满足结论 2 且收敛至凸矫顽目标 $\widehat{F}_\gamma(\cdot; S)$ 极小值的优化序列 $\{w_t\}_{t \ge 0}$，必存在有限步数 $1 \le T^* < T_2 < \infty$，使 $t > T^*$ 后经验风险继续降至指数级小量，而总体风险由 $F_\gamma(w_{T^*}) < \log 2$ 严格反弹至 $F_\gamma(w_{T_2}) \ge 4$，同时内层强凹临界比 $\rho_{\mathrm{conc}}^{\mathrm{sup}}(w_t) := \norm{w_t}^2 / (4\gamma)$ 由小于 1 穿越至大于 1。
+\end{enumerate}
+\end{proposition}
+
+结合高维高斯随机矩阵的极小奇异值下界与卡方集中不等式，即可完成命题~\ref{prop:twophase} 的非渐近高概率证明。这一解析结论揭示了拉格朗日 $W_2$-WDRO 与经典 $\ell_2$-球对抗训练（即 $W_1$-DRO）之间的两处深层几何差异。
+
+其一，是矫顽性与有限范数极小解。在固定半径 $\ell_2$-球对抗训练中，代理损失形如 $\phi(y w^\top x - \varepsilon\norm{w})$；只要数据在噪声子空间满足 $\varepsilon$-鲁棒线性可分，经验风险便会沿射线 $\norm{w} \to \infty$ 渐近趋于零，不存在有限极小点。而在拉格朗日 $W_2$-WDRO 中，结论 1 给出的二次矫顽下界 $\varphi_\gamma(w; (x, y)) > \norm{w}^2/(2\gamma) - y w^\top x$ 决定了经验目标在 $\norm{w} \to \infty$ 时发散至 $+\infty$，因此经验极小解 $w_\gamma^*$ 必具有有限范数。不过，由于该有限范数随 $\sqrt{(d-1)/n}$ 增长并必然越过强凹阈值 $2\sqrt{\gamma}$，它在总体分布上通过错分事件（发生概率至少为 $p$）产生至少 $p\norm{w_\gamma^*}^2/(2\gamma)$ 的二次风险惩罚，导致总体风险随过参数化比线性恶化。同时可以看到，若无标签噪声（$p = 0$），下界系数消失，模型无需利用高维噪声子空间去强行记忆翻转样本，这与第 5 节的噪声消融实验完全对应。
+
+其二，是跨越 $\norm{w} = 2\sqrt{\gamma}$ 后的内层非凹分岔与跳跃震荡。考察式~\eqref{eq:prop_1d} 中的一维内层目标 $g(\alpha) = \log(1 + e^{-m + \alpha\norm{w}}) - \frac{\gamma}{2}\alpha^2$（记边际 $m := y w^\top x$），其一、二阶导数分别为
+\begin{align}
+  g'(\alpha) &= \norm{w}\,\sigma(-m + \alpha\norm{w}) - \gamma\alpha, \nonumber \\
+  g''(\alpha) &= \norm{w}^2 \sigma(-m + \alpha\norm{w})\big(1 - \sigma(-m + \alpha\norm{w})\big) - \gamma.
+  \label{eq:bifurcation}
+\end{align}
+当 $\norm{w} < 2\sqrt{\gamma}$ 时，对任意 $\alpha \in \R$ 均有 $g''(\alpha) < 0$，$g(\alpha)$ 严格凹且全局最大值 $\alpha^*(m)$ 关于边际 $m$ 光滑连续。一旦参数范数越过 $2\sqrt{\gamma}$，在 $-m + \alpha\norm{w} = 0$ 邻域内 $g''(\alpha)$ 变为严格正值，一阶方程 $g'(\alpha) = 0$ 可同时存在两个局部极大值与一个位于其间的局部极小值。随着外层梯度更新微调样本边际 $m_i$，全局最优传输步长 $\alpha_i^*$ 会在两个局部极大值分支之间发生不连续跃迁，使 $\varphi_\gamma(\cdot; z_i)$ 在该点处次微分变为多值、外层梯度出现跳变。对固定步长梯度下降而言，这种内层非凹分岔会引发轨迹在有限极小解附近的稳定边缘高频震荡，这直接解释了后文高维 Logistic 实验中测试风险在后期出现持续锯齿状震荡的现象。
+
+% ===================== 4 在线度量与算法设计 =====================
+\section{在线鲁棒过拟合度量与自适应抑制算法}
+
+\subsection{仅依赖训练集的在线度量构造与量纲分析}
+
+定理~\ref{thm:exp} 与定理~\ref{thm:hp} 表明，决定拉格朗日 $W_2$-WDRO 泛化上界随迭代步数演化的核心量是一致稳定性项 $\beta_T(\gamma) = G_{\varphi, T}\delta_T(\gamma)$。若要在不预留验证集的前提下实时监测训练轨迹与过拟合相变之间的距离，就必须仅利用当前训练集 $S$ 在线构造该稳定性上界的可计算对应量。具体而言，式~\eqref{eq:unif_param}--\eqref{eq:unif_loss} 的数值实例化依赖于三项局部统计量：逐样本梯度范数 $\widehat{G}_t$、局部有效 WDRO 曲率 $\widehat{L}_{\varphi, t}$ 以及未见测试样本上的梯度包络 $\widehat{G}_{\mathrm{env}, t}$。
+
+\subsubsection{逐样本梯度范数与批平均偏差修正}
+
+在算法稳定性推导中，$G_{\varphi, t}$ 必须上界控制单个样本的梯度范数 $\norm{\nabla_\theta \varphi_\gamma(\theta_t; z_i)}$，而非整个训练集的平均梯度范数 $\norm{\frac{1}{n}\sum_{i=1}^n \nabla_\theta \varphi_\gamma(\theta_t; z_i)}$。在实际神经网络编码中，直接调用常规反向传播只能得到批平均梯度 $\bar{g}_t := \frac{1}{n}\sum_{i=1}^n g_{t, i}$（记 $g_{t, i} := \nabla_\theta \varphi_\gamma(\theta_t; z_i)$）。若误以 $\norm{\bar{g}_t}$ 替代 $G_{\varphi, t}$，会引入严重的量纲缩放偏差。事实上，展开平方范数有恒等式
+\begin{equation}
+  \norm{\bar{g}_t}^2 = \frac{1}{n^2}\sum_{i=1}^n \norm{g_{t, i}}^2 + \frac{1}{n^2}\sum_{i \ne j}\langle g_{t, i}, g_{t, j}\rangle.
+  \label{eq:batch_bias}
+\end{equation}
+当优化接近经验极小点、不同样本梯度方向趋于抵消（$\bar{g}_t \to 0$，但难分或翻转样本与干净样本的逐样本梯度依然非零）或各样本梯度近正交时，交叉项接近零甚至为负，导致 $\norm{\bar{g}_t}$ 比均方根逐样本梯度范数系统性地偏小约 $\sqrt{n}$ 倍。进一步地，由于稳定性界 $\beta_T(\gamma) = G_{\varphi, T}\delta_T(\gamma)$ 中包含梯度范数的二次乘积，批平均近似会使整个上界被低估约 $n$ 倍，进而使理论界与经验风险 $\widehat{F}_\gamma(\theta_t; S)$ 失去统一量纲，无法在不同样本量或网络架构间沿用同一早停系数。
+
+为消除这一偏差，本文采用逐样本均方根（RMS）梯度范数作为 $G_{\varphi, t}$ 的经验估计：
+\begin{equation}
+  \widehat{G}_t := \sqrt{\frac{1}{n}\sum_{i=1}^n \norm{\nabla_\theta \varphi_\gamma(\theta_t; z_i)}^2}
+  = \sqrt{\frac{1}{n}\sum_{i=1}^n \norm{\nabla_\theta \ell\big(\theta_t; (x_i^*(\theta_t), y_i)\big)}^2}.
+  \label{eq:g_rms}
+\end{equation}
+对于线性 Logistic 模型，由 $\nabla_w \ell(w; (x_i^*, y_i)) = -p_i^* y_i x_i^*$（其中 $p_i^* = \sigma(-y_i w^\top x_i^*)$）可直接以矩阵运算一次性求得全部 $n$ 个逐样本梯度；对于一般非凸神经网络，则利用函数式自动微分的向量化映射算子 \texttt{vmap(grad(...))} 对单样本前向--反向计算图做批量向量化展开，在单次调用中无循环地精确算出所有 $n$ 个样本的梯度范数平方，既避免逐样本 Python 循环的低效，又彻底消除 $1/\sqrt{n}$ 批平均偏差。
+
+\subsubsection{凸解析与非凸神经网络的局部曲率估计}
+
+局部有效光滑度 $\widehat{L}_{\varphi, t}$ 需准确反映引理~\ref{lem:schur} 中的 Schur 补放大效应。本文针对解析线性模型与一般非凸神经网络分别构造低开销估计器：
+
+在解析 Logistic 模型中，结合式~\eqref{eq:logistic_hessians}--\eqref{eq:logistic_smooth_bounds} 可直接利用精确二阶结构。记 $c_i := p_i^*(1 - p_i^*)$，以 8 步幂迭代计算经验名义 Hessian $\frac{1}{n}\sum_{i=1}^n c_i x_i^* (x_i^*)^\top$ 的主特征值作为 $\widehat{L}_{\theta\theta, t}$；同时逐样本计算精确数据曲率 $\lambda_{xx, i} = c_i \norm{w_t}^2$ 与交叉光滑上界 $L_{\theta x, i} = p_i^* + c_i \norm{x_i^*}\norm{w_t}$，构造带下界保护的 Schur 补平均放大项：
+\begin{equation}
+  \widehat{L}_{\varphi, t}^{\mathrm{lin}} := \widehat{L}_{\theta\theta, t} + \frac{1}{n}\sum_{i=1}^n \frac{L_{\theta x, i}^2}{\max\{\gamma - \lambda_{xx, i},\; 0.05\gamma\}}.
+  \label{eq:Lphi_lin}
+\end{equation}
+同时记录全局凹性临界比 $\widehat{\rho}_{\mathrm{conc}, t}^{\mathrm{sup}} := \norm{w_t}^2/(4\gamma)$、95\% 分位样本凹性比 $\widehat{\rho}_{\mathrm{conc}, q95} := \mathrm{Quantile}_{0.95}\{\lambda_{xx, i}/\gamma\}$，以及均方根传输偏移量 $\widehat{\alpha}_t := \big(\frac{1}{n}\sum_{i=1}^n \norm{x_i^* - x_i}^2\big)^{1/2}$。
+
+在一般非凸神经网络（如两层 Softplus MLP）中，显式构造完整参数与混合 Hessian 矩阵的计算与存储代价为 $O(p^2 + p d)$（$p$ 为总参数量），难以满足在线监测需求。为此，采用 $m = 2$ 个独立采样的单位高斯随机方向 $v_r \in \R^p$（$\norm{v_r} = 1$）与步长 $\tau = 10^{-2}$，利用方向有限差分在 $O(1)$ 次额外内层求解内直接估算代理目标的总有效光滑度（已隐含包含 Schur 补项 $\mathcal{A}_\gamma$）：
+\begin{equation}
+  \widehat{L}_{\varphi, t}^{\mathrm{mlp}} := \frac{1}{m}\sum_{r=1}^m \frac{\norm{\nabla_\theta \widehat{F}_\gamma(\theta_t + \tau v_r; S) - \nabla_\theta \widehat{F}_\gamma(\theta_t; S)}}{\tau}.
+  \label{eq:Lphi_mlp}
+\end{equation}
+注意到在式~\eqref{eq:Lphi_mlp} 中，对扰动参数 $\theta_t + \tau v_r$ 重新执行内层最大化，因此梯度差值自然捕获了最坏传输点 $x_i^*(\theta)$ 随 $\theta$ 移动产生的隐函数导数项 $\nabla^2_{\theta x}\ell \cdot \frac{\partial x_i^*}{\partial \theta} = \mathcal{A}_\gamma$。为同步诊断内层输入曲率，还沿每个样本的单位对抗传输方向 $u_i := (x_i^* - x_i) / \max\{\norm{x_i^* - x_i}, 10^{-8}\}$ 做一次方向差分，估算沿对抗方向的局部输入曲率
+\begin{equation}
+  \widehat{\lambda}_{xx, i} := \frac{1}{\tau_x}\left\langle \nabla_x \ell\big(\theta_t; (x_i^* + \tau_x u_i, y_i)\big) - \nabla_x \ell\big(\theta_t; (x_i^*, y_i)\big),\; u_i \right\rangle,
+  \label{eq:mlp_input_curv}
+\end{equation}
+取其非负部分的 95\% 分位比 $\widehat{\rho}_{xx, q95} := \mathrm{Quantile}_{0.95}\{[\widehat{\lambda}_{xx, i}]_+ / \gamma\}$，并结合式~\eqref{eq:mlp_smooth_bounds} 中的权重范数标度，定义宽为 $H$ 的两层网络广义凹性代理 $\widehat{\rho}_{\mathrm{mlp}, t} := \norm{\theta_t}^2 / (\gamma H)$。
+
+\subsubsection{未见测试梯度包络与对数域稳定性递推}
+
+第三项统计量涉及定理~\ref{thm:hp} 外层系数 $G_{\varphi, T}$。在过参数化训练后期，训练集上的所有样本（包含翻转样本）都被高置信度记忆，导致训练集梯度 $\widehat{G}_t$ 随边际拉大而逐渐衰减；但对于未见测试样本而言，其边际并未趋于无穷，相反，因参数范数与内层敏感度放大，测试点上最坏损失关于参数的 Lipschitz 常数会随曲率比增长。若直接用不断衰减的 $\widehat{G}_t$ 充当 $G_{\varphi, T}$，会在深度过拟合期制造上界回落的假象。基于此，本文以初始轮次的逐样本均方根梯度 $\widehat{G}_0$ 为基准尺度，结合当前相对曲率代理构造测试梯度包络：
+\begin{equation}
+  \widehat{G}_{\mathrm{env}, t} := \widehat{G}_0\big(1 + \zeta\,\widehat{\rho}_t\big),
+\end{equation}
+其中凸线性模型取 $\zeta = 1$、$\widehat{\rho}_t = \widehat{\rho}_{\mathrm{conc}, t}^{\mathrm{sup}}$，两层非凸 MLP 取 $\zeta = 0.5$、$\widehat{\rho}_t = \widehat{\rho}_{\mathrm{mlp}, t}$。
+
+在计算路径累积稳定性量 $S_t$ 时，由于进入阶段 II 扩张区后连乘因子 $\prod \widehat{\kappa}_k$ 会随步数呈指数爆发，直接做线性递推极易触发 IEEE 754 双精度浮点上溢。为此，算法在全程维护对数域状态 $s_t := \ln S_t$，采用数值稳定的 Log-Sum-Exp 递推更新：设单步增量 $b_t := \ln(\Delta t \cdot \frac{2}{n}\eta_t \widehat{G}_t)$（每步评估时 $\Delta t = 1$，每隔 $E$ 轮抽样评估时 $\Delta t = E$），则
+\begin{align}
+  s_0 &= b_0, \qquad a_t = s_{t-1} + \Delta t \ln \widehat{\kappa}_t, \nonumber \\
+  s_t &= \max\{a_t, b_t\} + \ln\!\left(e^{a_t - \max\{a_t, b_t\}} + e^{b_t - \max\{a_t, b_t\}}\right),
+  \label{eq:log_stab}
+\end{align}
+其中线性凸模型按式~\eqref{eq:kappa_def} 精确取 $\widehat{\kappa}_t = \max\{1, \eta_t \widehat{L}_{\varphi, t}^{\mathrm{lin}} - 1\}$；非凸 MLP 为避免全周期粗放非凸上界过早饱和而掩盖阶段 I 与阶段 II 的区分度，在局部盆地内取温和扩张因子 $\widehat{\kappa}_t = 1 + 0.15\eta_t \min\{\widehat{L}_{\varphi, t}^{\mathrm{mlp}}, 1.5\}$。最终得到在线鲁棒过拟合度量及其对数压缩形式：
+\begin{equation}
+  \ROM_t := \exp\!\big(\min\{\ln \widehat{G}_{\mathrm{env}, t} + s_t,\; 40\}\big), \qquad
+  \TROM_t := \ln(1 + \ROM_t).
+  \label{eq:rom_def}
+\end{equation}
+
+表~\ref{tab:units} 汇总了上述各量的物理量纲检验。记损失量纲为 $[\mathcal{L}]$、参数量纲为 $[\Theta]$，因为梯度 $\nabla_\theta \varphi_\gamma$ 具 $[\mathcal{L}][\Theta]^{-1}$ 量纲，Hessian 曲率 $L_{\varphi, t}$ 具 $[\mathcal{L}][\Theta]^{-2}$ 量纲，步长 $\eta_t$ 在梯度更新 $\theta_{t+1} = \theta_t - \eta_t \nabla_\theta \widehat{F}_\gamma$ 中必然具有 $[\Theta]^2[\mathcal{L}]^{-1}$ 量纲，从而 $\eta_t L_{\varphi, t}$ 与 $\widehat{\kappa}_t$ 均严格无量纲，$S_t$ 具 $[\Theta]$ 量纲，而最终乘积 $\ROM_t = \widehat{G}_{\mathrm{env}, t} S_t$ 精确具备与经验风险 $\widehat{F}_\gamma(\theta_t; S)$ 完全一致的损失量纲 $[\mathcal{L}]$。
+
+\begin{table}[!htbp]
+\centering
+\caption{在线鲁棒过拟合度量核心变量的量纲一致性检验}
+\label{tab:units}
+\begin{singlespace}
+\zihao{5}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcl@{}}
+\toprule
+变量记号 & 物理量纲 & 含义与数学来源 \\
+\midrule
+$\widehat{F}_\gamma(\theta_t; S)$ & $[\mathcal{L}]$ & 经验拉格朗日 $W_2$-WDRO 代理风险 \\
+$\widehat{G}_t,\; \widehat{G}_{\mathrm{env}, t}$ & $[\mathcal{L}][\Theta]^{-1}$ & 逐样本均方根梯度范数与未见测试梯度包络 \\
+$\widehat{L}_{\varphi, t}$ & $[\mathcal{L}][\Theta]^{-2}$ & 代理损失有效光滑常数（含 Schur 补放大项） \\
+$\eta_t$ & $[\Theta]^2[\mathcal{L}]^{-1}$ & 外层梯度下降步长 \\
+$\eta_t \widehat{L}_{\varphi, t},\; \widehat{\kappa}_t,\; \widehat{\rho}_t$ & $1$（无量纲） & 局部步长--曲率积、单步扩张系数与强凹临界比 \\
+$S_t = e^{s_t}$ & $[\Theta]$ & 路径累积参数稳定性上界 $\delta_t(\gamma)$ 的在线估计 \\
+$\ROM_t = \widehat{G}_{\mathrm{env}, t} S_t$ & $[\mathcal{L}]$ & 在线鲁棒过拟合度量（与 $\widehat{F}_\gamma$ 严格同量纲） \\
+\bottomrule
+\end{tabular*}
+\end{singlespace}
+\end{table}
+
+\subsection{无验证集早停算法 ROM-ES 与自适应曲率屏障算法 ROM-Reg}
+
+基于上述同量纲在线度量 $\TROM_t$，本文设计了两类互补的鲁棒过拟合抑制算法，分别对应“不改动优化轨迹的在线停机控制”与“重塑优化轨迹的自适应正则干预”。
+
+\subsubsection{ROM-ES：广义结构风险代理与无验证集早停}
+
+在标准 WDRO 训练轨迹上，ROM-ES 于每个监测步实时评估如下仅依赖训练集的广义泛化风险代理上界：
+\begin{equation}
+  \widehat{U}_t := \widehat{F}_\gamma(\theta_t; S) + c_0\,\TROM_t
+  = \widehat{F}_\gamma(\theta_t; S) + c_0\ln(1 + \ROM_t),
+  \label{eq:rom_es}
+\end{equation}
+并输出使 $\widehat{U}_t$ 达到极小的迭代点 $\hat{t} = \arg\min_{t \ge 1} \widehat{U}_t$ 及对应参数 $\theta_{\hat{t}}$。
+
+式~\eqref{eq:rom_es} 的结构与统计学习中的结构风险最小化（SRM）准则一脉相承，但复杂性惩罚项由静态假设类容量替换为路径依赖的算法稳定性代理。使用对数压缩函数 $\ln(1 + \ROM_t)$ 具有两重数学考虑：当训练处于阶段 I（$\ROM_t \ll 1$）时，$\ln(1 + \ROM_t) = \ROM_t + O\big((\ROM_t)^2\big)$ 精确保持原始线性量纲；当轨迹滑入阶段 II（$\ROM_t \gg 1$）时，对数映射抑制指数级数值溢出，同时保持严格单调递增，确保 $\widehat{U}_t$ 在测试风险 U 形谷底附近形成清晰的单一极小值。由于式~\eqref{eq:g_rms} 恢复了准确的逐样本量纲，式~\eqref{eq:rom_es} 无需针对每个数据集单独标定惩罚系数：后文全部 5 组异构基准均采用单一固定常数 $c_0 = 0.20$，并在消融实验中系统检验 $c_0 \in [0.05, 0.50]$ 的平台稳定性。
+
+\subsubsection{ROM-Reg：基于强凹裕度的自适应曲率屏障}
+
+早停方法虽能截断阶段 II 退化，但在某些需要长周期充分学习的任务上可能提前终止有效特征拟合。依据引理~\ref{lem:schur}、引理~\ref{lem:inexact} 与命题~\ref{prop:twophase}，触发 WDRO 过拟合的根本动力学推手是参数范数膨胀压缩内层强凹裕度并推高传输偏移能量。ROM-Reg 将这一几何机理转化为在线软屏障正则化：在阶段 I 安全区内保持温和的基础权重衰减，不影响信号方向的主导学习；一旦凹性代理、传输偏移或有效曲率跨越安全阈值，立即按超额量平滑抬升参数惩罚系数 $\lambda_t$，形成阻止轨迹进入扩张相变区的自适应阻尼。
+
+具体而言，对于解析 Logistic 模型，直接依据命题~\ref{prop:twophase} 给出的精确强凹比 $\widehat{\rho}_{\mathrm{conc}, t}^{\mathrm{sup}} = \norm{w_t}^2 / (4\gamma)$，设定安全阈值 $\rho_0 = 0.25$，定义自适应惩罚系数：
+\begin{equation}
+  \lambda_t^{\mathrm{lin}} := \lambda_0\left(1 + \frac{3.5\,\big[\widehat{\rho}_{\mathrm{conc}, t}^{\mathrm{sup}} - \rho_0\big]_+}{\max\{1 - \rho_0,\; 0.1\}}\right).
+  \label{eq:rom_reg_lin}
+\end{equation}
+当 $\norm{w_t} \le \sqrt{\gamma}$（即 $\widehat{\rho}_{\mathrm{conc}, t}^{\mathrm{sup}} \le 0.25$）时，$\lambda_t^{\mathrm{lin}} = \lambda_0$ 维持温和基线；随着 $\norm{w_t}$ 逼近强凹边界 $2\sqrt{\gamma}$，分母 $1 - \rho_0$ 与超额项使惩罚系数迅速抬升，将参数范数锚定在安全强凹球内。
+
+对一般非凸两层 Softplus MLP，联合监测仅依赖训练集的均方根对抗传输偏移 $\widehat{\alpha}_t$、广义参数凹性比 $\widehat{\rho}_{\mathrm{mlp}, t}$ 与最近一次评估的有效曲率 $\widehat{L}_{\varphi, t}^{\mathrm{mlp}}$，定义多信号复合屏障：
+\begin{equation}
+  \lambda_t^{\mathrm{mlp}} := \lambda_0\Big(1 + a_\alpha[\widehat{\alpha}_t - \alpha_0]_+ + a_\rho[\widehat{\rho}_{\mathrm{mlp}, t} - \rho_0]_+ + a_L[\widehat{L}_{\varphi, t}^{\mathrm{mlp}} - L_0]_+\Big),
+  \label{eq:rom_reg_mlp}
+\end{equation}
+其中基础阈值固定为 $(\alpha_0, \rho_0, L_0) = (0.30, 0.60, 0.30)$，增益系数固定为 $(a_\alpha, a_\rho, a_L) = (2.0, 1.5, 0.15)$。在两类模型下，外层参数更新统一写为
+\begin{equation}
+  \theta_{t+1} = \theta_t - \eta_t\Big(\nabla_\theta \widehat{F}_\gamma(\theta_t; S) + \lambda_t \theta_t\Big).
+  \label{eq:rom_reg_upd}
+\end{equation}
+
+从作用机制看，ROM-Reg 与两种主流对照方法存在本质区别。相比固定权重衰减（Static L2-WDRO），静态系数面临固有两难：若 $\lambda$ 设得偏大，在阶段 I 就会压制有效特征学习，损伤模型峰值表达能力；若 $\lambda$ 设得偏小，在阶段 II 噪声记忆启动后又不足以阻止 $\norm{\theta_t}$ 穿越强凹崩溃阈值。ROM-Reg 借助分段线性的状态反馈系数，将早期拟合与后期阻尼自然解耦。相比基于 KL 散度重加权的 SR-WDRO\cite{liu2025provable}，后者按指数权重 $w_i \propto \exp(-\varphi_\gamma(\theta_t; z_i)/\tau_{\mathrm{KL}})$ 降低高损失样本在梯度中的占比，等价于截断高损失尾部样本。当数据中存在标签翻转离群点时，这种尾部截断有助于稳住 0-1 分类超平面，但也削弱了模型对真实最坏分布偏移的尾部防护，导致测试集上的整体 $W_2$-WDRO 风险显著抬升。ROM-Reg 则保留全部样本的等权 WDRO 目标，从源头控制内层强凹裕度与 Schur 补曲率，兼顾分类鲁棒性与尾部最坏风险校准。
+
+\subsection{完整算法流程与计算复杂度分析}
+
+算法~\ref{alg:rom} 与算法~\ref{alg:inner_diag} 分别给出了 ROM-ES / ROM-Reg 的主训练框架以及内层求解与曲率诊断子程序。
+
+\begin{algorithm}[!htbp]
+\caption{基于在线鲁棒过拟合度量的 WDRO 训练与抑制框架（ROM-ES 与 ROM-Reg）}
+\label{alg:rom}
+\begin{singlespace}
+\setstretch{1.18}
+\zihao{-5}
+\begin{algorithmic}[1]
+\Require 训练集 $S = \{(x_i, y_i)\}_{i=1}^n$，罚参数 $\gamma > 0$，步长 $\eta_t$，总迭代数 $T$，诊断间隔 $E \ge 1$，模式 $\in \{\text{ROM-ES}, \text{ROM-Reg}\}$，通用早停常数 $c_0 = 0.20$。
+\Ensure 输出参数 $\hat{\theta}$ 及在线过拟合监测序列 $\{\TROM_t\}$。
+\State 初始化 $\theta_0$，置对数稳定性状态 $s_{-1} \leftarrow -\infty$，最优代理风险 $U_{\min} \leftarrow +\infty$。
+\For{$t = 0, 1, \dots, T-1$}
+  \State 调用算法~\ref{alg:inner_diag} 求解全部训练样本的最坏传输点 $\{x_i^*(\theta_t)\}_{i=1}^n$ 与代理损失 $\{\varphi_\gamma(\theta_t; z_i)\}_{i=1}^n$，得经验风险 $\widehat{F}_\gamma(\theta_t; S)$ 与外层梯度 $g_t = \nabla_\theta \widehat{F}_\gamma(\theta_t; S)$。
+  \If{$t \bmod E = 0$ 或 $t = T - 1$}
+    \State 调用算法~\ref{alg:inner_diag} 精确计算逐样本均方根梯度范数 $\widehat{G}_t$，估测局部有效曲率 $\widehat{L}_{\varphi, t}$、凹性比 $\widehat{\rho}_t$ 与均方根传输偏移 $\widehat{\alpha}_t$；若 $t = 0$ 则记录 $\widehat{G}_0 \leftarrow \max\{\widehat{G}_t, 10^{-4}\}$。
+    \State 按式~\eqref{eq:log_stab}--\eqref{eq:rom_def} 在对数域更新 $s_t$、$\ROM_t$ 及 $\TROM_t = \ln(1 + \ROM_t)$。
+    \If{模式为 ROM-ES}
+      \State 计算 $\widehat{U}_t = \widehat{F}_\gamma(\theta_t; S) + c_0 \TROM_t$；若 $t \ge 1$ 且 $\widehat{U}_t < U_{\min}$，更新 $U_{\min} \leftarrow \widehat{U}_t$，$\hat{\theta} \leftarrow \theta_t$。
+    \EndIf
+  \EndIf
+  \If{模式为 ROM-ES}
+    \State $\theta_{t+1} \leftarrow \theta_t - \eta_t g_t$。
+  \Else \Comment{模式为 ROM-Reg}
+    \State 按式~\eqref{eq:rom_reg_lin}（线性模型）或式~\eqref{eq:rom_reg_mlp}（非凸 MLP）计算自适应惩罚系数 $\lambda_t$。
+    \State $\theta_{t+1} \leftarrow \theta_t - \eta_t (g_t + \lambda_t \theta_t)$。
+  \EndIf
+\EndFor
+\State 若模式为 ROM-Reg，令 $\hat{\theta} \leftarrow \theta_T$；返回 $\hat{\theta}$ 与 $\{\TROM_t\}$。
+\end{algorithmic}
+\end{singlespace}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{内层最坏传输求解与无验证集曲率诊断子程序}
+\label{alg:inner_diag}
+\begin{singlespace}
+\setstretch{1.18}
+\zihao{-5}
+\begin{algorithmic}[1]
+\Require 模型参数 $\theta_t$，训练集 $S = \{(x_i, y_i)\}_{i=1}^n$，罚参数 $\gamma > 0$，内层步数 $K$，内层步长 $\alpha_{\mathrm{in}}$，探针数 $m = 2$，差分步长 $\tau = 10^{-2}$。
+\Ensure $\{x_i^*\}_{i=1}^n$、$\{\varphi_\gamma(\theta_t; z_i)\}_{i=1}^n$、外层梯度 $g_t$ 及统计量 $(\widehat{G}_t, \widehat{L}_{\varphi, t}, \widehat{\rho}_t, \widehat{\alpha}_t)$。
+\If{模型为 Logistic 回归}
+  \State 对每个样本在 $[0, \norm{w_t}/\gamma]$ 上执行 41 点均匀网格初搜与 10 步保护牛顿法，精确求得 $\alpha_i^*$、$x_i^* = x_i - \alpha_i^* y_i w_t/\norm{w_t}$ 与 $p_i^* = \sigma(-y_i w_t^\top x_i^*)$。
+  \State 计算逐样本梯度矩阵 $G_{\mathrm{mat}, i} = -p_i^* y_i x_i^*$、$\widehat{G}_t = \sqrt{\frac{1}{n}\sum_i \norm{G_{\mathrm{mat}, i}}^2}$ 及 $g_t = \frac{1}{n}\sum_i G_{\mathrm{mat}, i}$。
+  \State 用 8 步幂迭代求 $\widehat{L}_{\theta\theta, t}$，按式~\eqref{eq:Lphi_lin} 计算 $\widehat{L}_{\varphi, t}^{\mathrm{lin}}$，置 $\widehat{\rho}_t = \norm{w_t}^2 / (4\gamma)$。
+\Else \Comment{一般非凸光滑神经网络}
+  \State 置 $x_i^{(0)} \leftarrow x_i$；按式~\eqref{eq:inner_ga} 执行 $K$ 步批量梯度上升得 $x_i^* = x_i^{(K)}$ 与 $\varphi_\gamma(\theta_t; z_i)$。
+  \State 对平均损失 $\frac{1}{n}\sum_i \ell(\theta_t; (x_i^*, y_i))$ 执行标准反向传播得 $g_t$。
+  \State 调用 \texttt{vmap(grad($\ell$))} 精确计算逐样本均方根梯度范数 $\widehat{G}_t$（式~\eqref{eq:g_rms}）。
+  \State 独立采样 $m$ 个单位随机向量 $v_r \in \R^p$，对 $\theta_t + \tau v_r$ 重新执行 $K$ 步内层上升与一次反传，按式~\eqref{eq:Lphi_mlp} 计算 $\widehat{L}_{\varphi, t}^{\mathrm{mlp}}$；按式~\eqref{eq:mlp_input_curv} 沿对抗方向计算 $\widehat{\rho}_{xx, q95}$，并置 $\widehat{\rho}_t = \norm{\theta_t}^2 / (\gamma H)$。
+\EndIf
+\State 计算均方根传输偏移 $\widehat{\alpha}_t = \sqrt{\frac{1}{n}\sum_{i=1}^n \norm{x_i^* - x_i}^2}$ 并返回。
+\end{algorithmic}
+\end{singlespace}
+\end{algorithm}
+
+对工程落地而言，在线诊断带来的计算开销必须可控。设单次全数据集前向--反向传播的浮点运算成本为 $C_{\mathrm{fb}}$（对两层宽为 $H$ 的 MLP，$C_{\mathrm{fb}} = O(n d H)$；对线性模型，$C_{\mathrm{fb}} = O(n d)$）。表~\ref{tab:complexity} 对比了各方法的单轮均摊时间复杂度与显存需求。
+
+\begin{table}[!htbp]
+\centering
+\caption{不同 WDRO 算法在非凸神经网络下的单轮均摊计算与显存开销对比}
+\label{tab:complexity}
+\begin{singlespace}
+\zihao{-5}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}lc>{\centering\arraybackslash}Xc@{}}
+\toprule
+方法 & 每轮前向--反向次数（均摊） & 额外超参数/验证集需求 & 峰值显存开销 \\
+\midrule
+ERM & $1$ & 无 & $O(p + n H)$ \\
+Std WDRO & $K + 1$ & 无 & $O(p + n d + n H)$ \\
+Static L2-WDRO & $K + 1$ & 需调节静态 $\lambda$ & $O(p + n d + n H)$ \\
+SR-WDRO (KL)\cite{liu2025provable} & $K + 1$ & 需调节 KL 温度 $\tau_{\mathrm{KL}}$ & $O(p + n d + n H)$ \\
+ROM-ES（间隔 $E$ 轮诊断） & $(K + 1) + [m(K + 1) + 3]/E$ & 固定 $c_0 = 0.20$，无验证集 & $O(n p + n d + n H)$ \\
+ROM-Reg（间隔 $E$ 轮诊断） & $(K + 1) + [m(K + 1) + 3]/E$ & 仅需基础 $\lambda_0$，无验证集 & $O(n p + n d + n H)$ \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+从表~\ref{tab:complexity} 可见，在标准 WDRO 每轮需要 $K + 1$ 次（如 $K = 8$ 时为 9 次）前向--反向的基础上，若每 $E = 6$ 轮执行一次包含 $m = 2$ 个随机方向探针与 \texttt{vmap} 的诊断，均摊每轮增加的传播次数仅为 $(2 \times 9 + 3)/6 = 3.5$ 次，相对标准 WDRO 的总时间倍率约为 $1.39\times$。更重要的是，ROM-ES 彻底省去了网格搜索验证集与多轮重复训练的开销，而 ROM-Reg 若仅在部署阶段执行（不额外记录完整 $\ROM_t$ 曲线），甚至只需每 $E$ 轮做一次 $m = 2$ 方向曲率探针而无需调用 \texttt{vmap}，显存即可与标准 WDRO 保持同阶 $O(p + nd + nH)$。
+
+% ===================== 5 数值实验与深入分析 =====================
+\section{数值实验与结果分析}
+
+\subsection{实验设计、基准配置与评估协议}
+
+所有数值实验均基于 Python、NumPy 与 PyTorch 在 CPU 环境下完成，随机种子全部固定，整套多基准、多随机种子与消融实验总运行时间为 279.9 秒，保证完全可复现。为同时检验凸解析理论与非凸深度学习场景下的推广能力，实验设计覆盖 2 组可控合成基准与 3 组公开真实数据集，完整配置见表~\ref{tab:datasets}。
+
+\begin{table}[!htbp]
+\centering
+\caption{5 组基准数据集、模型架构与优化超参数配置汇总}
+\label{tab:datasets}
+\begin{singlespace}
+\zihao{-5}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}ccc>{\centering\arraybackslash}Xccccc@{}}
+\toprule
+基准名称 & 样本数 & 维度 & 噪声率 & 模型架构 & 罚参数 & 半径 & 学习率 & 轮数 & 种子 \\
+ & $(n_{\mathrm{tr}}, n_{\mathrm{te}})$ & $d$ & $p_{\mathrm{flip}}$ &  & $\gamma$ & $\varepsilon$ & $\eta$ & $T$ & 数 \\
+\midrule
+Synth-A & $(180, 3000)$ & 280 & 14\% & 线性 Logistic & 2.0 & 0.55 & 0.22 & 320 & 5 \\
+Synth-B & $(240, 1200)$ & 60 & 12\% & 两层 Softplus MLP ($H=48$) & 0.9 & 1.20 & 0.12 & 240 & 3 \\
+Real-1 (Cancer) & $(312, 257)$ & 30 & 12\% & 两层 Softplus MLP ($H=48$) & 0.9 & 1.50 & 0.12 & 240 & 3 \\
+Real-2 (Digits 3v8) & $(196, 161)$ & 64 & 12\% & 两层 Softplus MLP ($H=48$) & 0.9 & 1.60 & 0.12 & 240 & 3 \\
+Real-3 (Digits 4v9) & $(198, 163)$ & 64 & 12\% & 两层 Softplus MLP ($H=48$) & 0.9 & 1.60 & 0.12 & 240 & 3 \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+各基准的数据构造与预处理方式如下：Synth-A 严格按照命题~\ref{prop:twophase} 生成高维含噪高斯混合二分类数据（$\mu = 2.6, \sigma = 0.75$），满足 $d/n = 1.56 > 1$，内层最大化采用 41 点均匀网格加 10 步保护牛顿法精确求解，测试鲁棒精度采用闭式精确 $\ell_2$ 边际 $y w^\top x - \varepsilon\norm{w}$ 评估。Synth-B 在 60 维标准正态特征中，由前 4 维构成二次径向与交叉交互边界 $r^2 = x_1^2 + x_2^2 + 0.6 x_3 x_4 > 2$，对 12\% 翻转标签样本的非信号噪声坐标（第 5 至 60 维）放大 $1.35$ 倍以构造高杠杆离群点，考察非凸模型在低信噪比非线性边界下的过拟合行为。Real-1 选取 UCI Wisconsin Breast Cancer 医疗诊断表格数据，Real-2 与 Real-3 分别选取 UCI 手写数字库中高度易混淆的数字对“3 与 8”及“4 与 9”；三组真实数据均按 55\%/45\% 分层划分训练与测试集，在训练集上拟合零均值单位方差标准化器后变换测试集，再注入 12\% 独立对称标签噪声。所有两层 MLP 均采用 $\beta = 2.0$ 的 Softplus 激活，内层采用 $K = 8$ 步、步长 $\alpha_{\mathrm{in}} = 0.25$ 的梯度上升，每 $E = 6$ 轮执行一次在线诊断与测试评估，测试鲁棒精度由 12 步 $\ell_2$-PGD（单步步长 $0.35\varepsilon$）计算。
+
+为保证泛化理论检验与分类鲁棒性评估的严格统计口径，实验在测试集上同时保留两套标签：一套为无噪声真实标签 $y_{\mathrm{clean}}$，用于计算测试干净精度、峰值鲁棒精度、末轮鲁棒精度及峰值--末轮精度退化间隙（Peak--Final Gap, P--F）；另一套为与训练分布 $\Prob$ 严格同分布的含噪测试标签 $y_{\mathrm{dist}}$，用于精确估计总体拉格朗日风险 $F_\gamma(\theta; \Prob)$、真实鲁棒泛化间隙 $\Delta_{\mathrm{rob}}(\theta) = F_\gamma(\theta; \Prob) - \widehat{F}_\gamma(\theta; S)$ 以及测试 WDRO 风险过拟合增量（末轮风险减去全轨迹最小测试风险）。严格区分这两套标签源于问题定义本身：泛化上界定理~\ref{thm:hp} 约束的是训练样本与同分布总体之间的风险差，而分类器部署关心的是对真实类别的对抗鲁棒精度。
+
+对比方法包括 6 种方案：标准 ERM、标准拉格朗日 $W_2$-WDRO（Std WDRO）、固定 L2 权重衰减 WDRO（Static L2-WDRO，Synth-A 取 $\lambda = 0.05$，MLP 基准取 $\lambda = 0.02$）、KL 重加权统计鲁棒基线 SR-WDRO\cite{liu2025provable}（统一温度 $\tau_{\mathrm{KL}} = 1.5$）、本文无验证集早停算法 ROM-ES（固定全局常数 $c_0 = 0.20$）与自适应曲率屏障算法 ROM-Reg（Synth-A 取 $\lambda_0 = 0.09, \rho_0 = 0.25$，MLP 基准统一取 $\lambda_0 = 0.030$），同时报告以事后最小测试 WDRO 风险为基准的理想早停上限（Oracle ES）。
+
+\subsection{主基准综合对比与机理剖析}
+
+表~\ref{tab:main} 汇总了 5 组基准与 6 种方法的多随机种子主对比结果，表~\ref{tab:rom_es_detail} 进一步列出 ROM-ES 与 Oracle ES 的逐基准停机诊断细节以及 ROM-Reg 相对标准 WDRO 的过拟合降幅。图~\ref{fig:traj} 与图~\ref{fig:bar} 分别展示了典型训练轨迹与跨基准综合性能对比。
+
+\begin{table}[!htbp]
+\centering
+\caption{5 组基准数据集与 6 种方法的多随机种子主对比结果（均值 $\pm$ 标准差）}
+\label{tab:main}
+\begin{singlespace}
+\zihao{-5}
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{adjustbox}{max width=\textwidth}%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+数据集 & 方法 & 干净精度 & 峰值鲁棒 & 末轮鲁棒精度 & 过拟合间隙 & 末轮测试 WDRO & Spearman \\
+ &  & (\%) & 精度 (\%) & (\%) & P--F (\%) & 风险 (过拟合增量) & ($\TROM, \Delta_{\mathrm{rob}}$) \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Synth-A\\(Logistic)}}
+ & ERM            & 92.07 $\pm$ 4.01 & 100.00 & 74.85 $\pm$ 8.59 & 25.15 & 1.8943 (+1.4530) & 0.8980 \\
+ & Std WDRO       & 89.18 $\pm$ 5.17 & 100.00 & 69.37 $\pm$ 9.91 & 30.63 & 1.5608 (+1.1181) & 0.8940 \\
+ & Static L2-WDRO & 93.97 $\pm$ 3.35 & 100.00 & 78.99 $\pm$ 8.12 & 21.01 & 0.6655 (+0.2215) & 1.0000 \\
+ & SR-WDRO (KL)   & 92.58 $\pm$ 4.12 & 100.00 & 76.45 $\pm$ 9.58 & 23.55 & 1.5465 (+1.1184) & 0.9999 \\
+ & ROM-Reg        & \textbf{96.29 $\pm$ 2.21} & 100.00 & \textbf{84.83 $\pm$ 6.72} & \textbf{15.17} & \textbf{0.5479 (+0.1028)} & 1.0000 \\
+ & ROM-ES         & ---   & ---    & \textbf{95.04} (Or. 99.75) & $\Delta_{\mathrm{Or}}=+4.71$ & \textbf{0.4744} (Or. 0.4427) & 0.8940 \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Synth-B\\(Nonlin MLP)}}
+ & ERM            & 53.47 $\pm$ 2.01 & 38.53 & 13.33 $\pm$ 0.87 & 25.19 & 1.7014 (+1.0146) & 0.9999 \\
+ & Std WDRO       & 55.58 $\pm$ 1.91 & 40.72 & 14.69 $\pm$ 2.22 & 26.03 & 0.8466 (+0.1611) & 0.9999 \\
+ & Static L2-WDRO & 55.86 $\pm$ 2.56 & 42.67 & 18.06 $\pm$ 3.82 & 24.61 & 0.7595 (+0.0751) & 0.9998 \\
+ & SR-WDRO (KL)   & \textbf{56.75 $\pm$ 2.84} & 54.00 & 17.92 $\pm$ 4.78 & 36.08 & 0.9061 (+0.2218) & 0.9998 \\
+ & ROM-Reg        & 56.58 $\pm$ 2.48 & 43.69 & \textbf{19.75 $\pm$ 5.33} & \textbf{23.94} & \textbf{0.7367 (+0.0529)} & 0.9998 \\
+ & ROM-ES         & ---   & ---   & \textbf{34.25} (Or. 40.72) & $\Delta_{\mathrm{Or}}=+6.47$ & 0.7615 (Or. 0.6854) & 0.9999 \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Real-1\\(Cancer)}}
+ & ERM            & 95.98 $\pm$ 1.75 & 75.88 & 54.47 $\pm$ 11.24 & 21.40 & 0.5622 (+0.0885) & 0.9932 \\
+ & Std WDRO       & \textbf{96.24 $\pm$ 1.28} & 76.78 & 71.85 $\pm$ 7.61  & 4.93  & 0.4740 (+0.0048) & 0.9870 \\
+ & Static L2-WDRO & 95.85 $\pm$ 1.28 & 77.43 & 73.93 $\pm$ 6.35  & 3.50  & 0.4677 (+0.0011) & 0.9731 \\
+ & SR-WDRO (KL)   & 96.11 $\pm$ 1.46 & 78.99 & \textbf{77.04 $\pm$ 2.48} & \textbf{1.95} & 0.5729 (+0.0941) & 0.8450 \\
+ & ROM-Reg        & 95.33 $\pm$ 1.46 & 77.82 & 75.23 $\pm$ 5.36  & 2.59  & \textbf{0.4668 (+0.0004)} & 0.9033 \\
+ & ROM-ES         & ---   & ---   & 76.13 (Or. 74.19) & $\Delta_{\mathrm{Or}}=-1.95$ & 0.4737 (Or. 0.4693) & 0.9870 \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Real-2\\(Digits 3v8)}}
+ & ERM            & 93.37 $\pm$ 2.93 & 69.36 & 38.92 $\pm$ 3.94 & 30.43 & 1.0336 (+0.5361) & 1.0000 \\
+ & Std WDRO       & 96.27 $\pm$ 1.76 & 70.19 & 57.35 $\pm$ 4.37 & 12.84 & 0.5913 (+0.0977) & 1.0000 \\
+ & Static L2-WDRO & 97.10 $\pm$ 1.46 & 71.22 & 65.22 $\pm$ 2.82 & 6.00  & 0.5256 (+0.0354) & 1.0000 \\
+ & SR-WDRO (KL)   & \textbf{97.31 $\pm$ 2.11} & 72.67 & \textbf{67.49 $\pm$ 1.17} & 5.18  & 0.7064 (+0.2132) & 1.0000 \\
+ & ROM-Reg        & \textbf{97.31 $\pm$ 1.17} & 71.43 & 66.67 $\pm$ 2.05 & \textbf{4.76}  & \textbf{0.5088 (+0.0209)} & 1.0000 \\
+ & ROM-ES         & ---   & ---   & \textbf{69.15} (Or. 69.77) & $\Delta_{\mathrm{Or}}=+0.62$ & \textbf{0.4986} (Or. 0.4936) & 1.0000 \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Real-3\\(Digits 4v9)}}
+ & ERM            & 97.75 $\pm$ 0.29 & 88.96 & 62.99 $\pm$ 2.37 & 25.97 & 0.6083 (+0.1728) & 1.0000 \\
+ & Std WDRO       & 98.16 $\pm$ 0.50 & 90.39 & 82.82 $\pm$ 1.33 & 7.57  & 0.4836 (+0.0497) & 1.0000 \\
+ & Static L2-WDRO & 98.57 $\pm$ 0.29 & 91.21 & 88.96 $\pm$ 3.05 & 2.25  & 0.4573 (+0.0248) & 1.0000 \\
+ & SR-WDRO (KL)   & \textbf{98.77 $\pm$ 0.50} & 92.84 & \textbf{91.62 $\pm$ 1.76} & \textbf{1.23} & 0.6061 (+0.1696) & 1.0000 \\
+ & ROM-Reg        & \textbf{98.77 $\pm$ 0.50} & 91.21 & 89.37 $\pm$ 2.47 & 1.84  & \textbf{0.4496 (+0.0178)} & 1.0000 \\
+ & ROM-ES         & ---   & ---   & 89.16 (Or. 88.14) & $\Delta_{\mathrm{Or}}=-1.02$ & \textbf{0.4351} (Or. 0.4340) & 1.0000 \\
+\bottomrule
+\end{tabular}%
+\end{adjustbox}
+\vspace{2pt}
+\par\noindent\raggedright{\zihao{-5}注：粗体表示同组全周期方法（及早停方案）中的最优值；Or. 为事后最优早停 Oracle ES；$\Delta_{\mathrm{Or}}$ 为 Oracle 与 ROM-ES 的鲁棒精度差（负值表示 ROM-ES 反超 Oracle）；ROM-ES 复用 Std WDRO 轨迹，故不另列独立干净/峰值精度（以“---”表示）。}
+\end{singlespace}
+\end{table}
+
+结合表~\ref{tab:main}、表~\ref{tab:rom_es_detail} 及图~\ref{fig:traj}--\ref{fig:bar}，可以从四个维度深入剖析实验现象及其背后的理论机理。
+
+\subsubsection{在线度量追踪保真度与内层非凹分岔对相关性的影响}
+
+在全部 5 组基准的标准 WDRO 轨迹上，仅由训练集计算的 $\TROM_t$ 与真实测试泛化间隙 $\Delta_{\mathrm{rob}}(\theta_t)$ 的 Spearman 秩相关系数分别达到 0.8940、0.9999、0.9870、1.0000 与 1.0000，跨基准均值为 0.9762。细察表~\ref{tab:rom_es_detail} 中一个有趣差异：四组非凸 MLP 任务上的秩相关均在 0.987 以上，而线性模型 Synth-A 上的均值略低（$0.8940 \pm 0.0865$）。对照图~\ref{fig:traj}(a) 与式~\eqref{eq:bifurcation} 的分岔分析即可找到原因：在 Synth-A 中，标准 WDRO 约在 $t = 100$--$120$ 步穿越强凹崩溃阈值 $\norm{w_t} = 2\sqrt{\gamma}$，此后内层非凹分岔使最优传输步长 $\alpha_i^*$ 发生离散跳变，导致测试 WDRO 风险曲线在 1.56 附近出现持续的高频小幅锯齿震荡；而累积型上界 $\TROM_t$ 按定义单调递增，这在锯齿震荡平台上会轻微拉低局部排序一致性。相反，在处于强凹安全区内的 Static L2-WDRO 与 ROM-Reg 轨迹上，高频分岔震荡被彻底消除，Synth-A 的 Spearman 秩相关立刻回升至精确的 $1.0000 \pm 0.0000$。这一反差恰好从实验侧面印证了命题~\ref{prop:twophase} 关于内层非凹分岔的理论预言。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig1_main_trajectories.png}
+  \caption{4 组代表性基准上的 WDRO 训练/测试风险轨迹、在线度量 $\TROM_t$ 追踪曲线与 ROM-ES/Oracle 早停位置对比。}
+  \label{fig:traj}
+\end{figure}
+
+\subsubsection{无验证集早停 ROM-ES 的停机精度分析}
+
+在固定全局常数 $c_0 = 0.20$、完全不接触验证集或测试集的条件下，ROM-ES 在三组公开真实数据集上均展现出贴近事后 Oracle 上限的停机表现。在 Real-2（Digits 3 vs 8）与 Real-3（Digits 4 vs 9）上，ROM-ES 选定的平均停机轮次分别为 50.0 与 34.0，紧邻 Oracle 谷底 36.0 与 32.0，测试 WDRO 风险差仅 $+0.0051$ 与 $+0.0011$，鲁棒精度差为 $+0.62\%$ 与 $-1.02\%$（后者略优于按测试风险挑选的 Oracle 点）。在 Real-1（Breast Cancer）上，标准 WDRO 的测试风险曲线在 $t \in [30, 140]$ 区间非常平坦（见图~\ref{fig:traj}(b)），Oracle 风险最小值落在较晚的 $t^* = 131.7$（对应风险 0.4693），而 ROM-ES 提前在 $t = 34.0$ 处果断停机，在仅付出 $+0.0045$ 微小风险代价的同时，反而将 $\ell_2$ 鲁棒精度由 74.19\% 提升至 76.13\%（反超 1.95 个百分点），并节省了约 74\% 的后期训练算力。在 Synth-A 上，$c_0 = 0.20$ 时停机点略偏晚（$\hat{t} = 16.2$ 对 $t^* = 6.2$），但仍将末轮鲁棒精度由标准 WDRO 的 69.37\% 大幅拉升至 95.04\%；第 5.4 节的超参数消融将进一步说明，取 $c_0 = 0.30$ 时该停机点收紧至 $\hat{t} = 7.2$，精度差进一步降至 0.14\%。
+
+\begin{table}[!htbp]
+\centering
+\caption{在线早停算法 ROM-ES（$c_0 = 0.20$）定位精度与 ROM-Reg 过拟合抑制幅度汇总}
+\label{tab:rom_es_detail}
+\begin{singlespace}
+\zihao{-5}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+基准数据集 & Spearman ($\pm$ std) & 停机步数 & ROM-ES 距 & ROM-ES 距 & ROM-Reg 精度 & ROM-Reg 风险 \\
+ & ($\TROM, \Delta_{\mathrm{rob}}$) & ($\hat{t}$ vs $t^*$) & Oracle 风险差 & Oracle 精度差 (\%) & 间隙降幅 (\%) & 过拟合降幅 (\%) \\
+\midrule
+Synth-A (Logistic)     & $0.8940 \pm 0.0865$ & $16.2$ vs $6.2$   & $+0.0316$ & $+4.71$ & \textbf{50.5} & \textbf{90.8} \\
+Synth-B (Nonlin MLP)   & $0.9999 \pm 0.0001$ & $83.7$ vs $18.0$  & $+0.0761$ & $+6.47$ & $8.0$         & \textbf{67.2} \\
+Real-1 (Breast Cancer) & $0.9870 \pm 0.0184$ & $34.0$ vs $131.7$ & $+0.0045$ & $-1.95$ & $47.4$        & \textbf{90.8} \\
+Real-2 (Digits 3 vs 8) & $1.0000 \pm 0.0000$ & $50.0$ vs $36.0$  & $+0.0051$ & $+0.62$ & \textbf{62.9} & \textbf{78.6} \\
+Real-3 (Digits 4 vs 9) & $1.0000 \pm 0.0000$ & $34.0$ vs $32.0$  & $+0.0011$ & $-1.02$ & \textbf{75.7} & \textbf{64.1} \\
+\bottomrule
+\end{tabular*}
+\end{singlespace}
+\end{table}
+
+\subsubsection{ROM-Reg 与 SR-WDRO 在分类精度与尾部风险校准间的深层权衡}
+
+从末轮测试 WDRO 风险看，ROM-Reg 在全部 5 组基准上一致取得最低值，相对标准 WDRO 将风险过拟合增量压低了 64.1\% 至 90.8\%，同时全面优于固定权重衰减（Static L2-WDRO）与 KL 重加权基线（SR-WDRO）。以 Synth-A 为例，ROM-Reg 不仅将测试 WDRO 风险过拟合由 $+1.1181$ 压至 $+0.1028$（降幅 90.8\%，仅为 Static L2-WDRO $+0.2215$ 的 46.4\%），还将末轮干净精度（96.29\%）与末轮鲁棒精度（84.83\%）同步推至全周期训练方法中的最高水平，鲁棒精度过拟合间隙减半（30.63\% 降至 15.17\%）。在 Digits 3 vs 8 与 Digits 4 vs 9 上，ROM-Reg 也将精度过拟合间隙分别削减了 62.9\% 与 75.7\%。
+
+同时，表~\ref{tab:main} 与图~\ref{fig:bar}(b) 清晰暴露了 SR-WDRO 的一个重要权衡。在 Real-1、Real-2 与 Real-3 上，SR-WDRO 凭借 KL 指数降权削弱了误标样本对决策边界的牵引，取得了极高的末轮 0-1 鲁棒精度（如 Real-3 达 91.62\%，略高于 ROM-Reg 的 89.37\%）；但代价是测试集上的最坏分布风险大幅恶化：在 Real-1、Real-2 与 Real-3 上，SR-WDRO 的测试 WDRO 风险过拟合增量分别高达 $+0.0941$、$+0.2132$ 与 $+0.1696$，不仅分别是 ROM-Reg（$+0.0004$、$+0.0209$、$+0.0178$）的 214 倍、10.2 倍与 9.5 倍，甚至明显劣于未加任何正则的标准 WDRO（$+0.0048$、$+0.0977$、$+0.0497$）。这一现象直接印证了第 4.2 节的理论机理判断：KL 降权通过丢弃高损失尾部样本改善了中位数样本的 0-1 分类边界，却放松了对高损失尾部区域的梯度约束，使模型在面对真正最坏 Wasserstein 分布偏移时暴露出严重的尾部损失失控。ROM-Reg 则在不抛弃任何训练样本尾部风险的前提下，通过约束内层强凹裕度将分类鲁棒性与分布鲁棒风险同步控制在较优水平。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig4_method_comparison.png}
+  \caption{5 组基准数据集与 6 种方法的末轮 $\ell_2$ 鲁棒测试精度（左）及测试 WDRO 风险过拟合增量（右）对比。}
+  \label{fig:bar}
+\end{figure}
+
+\subsubsection{低信噪比非线性任务上 ROM-Reg 与 ROM-ES 的互补性}
+
+在 Synth-B（60 维含高杠杆离群点的二次径向边界）上，实验结果呈现出值得如实剖析的分层表现。从测试 WDRO 风险看，ROM-Reg 依然取得 5 种全周期方法中的最低末轮风险（0.7367）与最低风险过拟合（$+0.0529$，较标准 WDRO 压低 67.2\%）；但在 0-1 鲁棒分类精度上，ROM-Reg 仅将精度过拟合间隙由 26.03\% 轻微降至 23.94\%（降幅 8.0\%），末轮鲁棒精度 19.75\% 虽仍居全周期方法首位，却明显低于峰值 43.69\%。造成这一现象的原因在于 Synth-B 的有效径向信号仅集中在 4 个维度，而其余 56 个纯噪声维度还对翻转离群点施加了 $1.35\times$ 的高杠杆放大；全周期训练中，即便参数总范数受控，非凸 MLP 仍会在长程迭代中缓慢将容量向高杠杆噪声维倾斜，使 0-1 决策边界逐渐漂移。此时，直接截断优化轨迹的早停算法 ROM-ES 展现出显著互补优势：它在第 83.7 轮停止训练，将测试鲁棒精度直接维持在 34.25\%（比标准 WDRO 末轮高出 19.56 个百分点，比 ROM-Reg 高出 14.50 个百分点）。由此可见，在工程实践中，中高信噪比任务适合采用 ROM-Reg 以兼顾长周期充分拟合与尾部稳定，而在极低信噪比强离群任务中，将 ROM-ES 与 ROM-Reg 联合使用是更为稳妥的选择。
+
+\subsection{三轴缩放律的定量检验与上界紧度诊断}
+
+为检验定理~\ref{thm:hp} 揭示的泛化间隙缩放规律，在命题~\ref{prop:twophase} 设定（$d = 220, \mu = 2.6, \sigma = 0.75, p_{\mathrm{flip}} = 14\%$）下固定较温和步长 $\eta = 0.14$（使早中期轨迹清晰落于光滑覆盖区），沿三个控制轴分别开展 3 种子双对数缩放实验：（a）训练样本量 $n \in \{80, 120, 180, 260, 400\}$（固定 $\gamma = 2.5, T = 120$）；（b）对偶罚参数 $\gamma \in \{1.4, 2.0, 2.8, 4.0, 6.0\}$（固定 $n = 180, T = 120$）；（c）迭代步数 $T \in \{30, 60, 100, 160, 240\}$（固定 $n = 180, \gamma = 2.5$）。表~\ref{tab:scaling_detail} 完整列出了各离散采样点上的真实泛化间隙 $\Delta_{\mathrm{rob}}$ 与在线上界 $\ROM$ 数值，表~\ref{tab:scaling} 与图~\ref{fig:scale} 给出了双对数拟合斜率与曲线对比。
+
+\begin{table}[!htbp]
+\centering
+\caption{三轴缩放实验中真实鲁棒泛化间隙 $\Delta_{\mathrm{rob}}$ 与在线理论界 $\ROM$ 的逐点数值（3 种子均值）}
+\label{tab:scaling_detail}
+\begin{singlespace}
+\zihao{5}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+缩放轴与采样点 & 第 1 点 & 第 2 点 & 第 3 点 & 第 4 点 & 第 5 点 \\
+\midrule
+样本量 $n$ & $80$ & $120$ & $180$ & $260$ & $400$ \\
+\quad 真实间隙 $\Delta_{\mathrm{rob}}$ & $0.7004$ & $0.6770$ & $0.5989$ & $0.4075$ & $0.2735$ \\
+\quad 在线理论界 $\ROM$ & $5.3722$ & $4.9942$ & $3.9555$ & $3.3024$ & $2.2145$ \\
+\midrule
+对偶罚参数 $\gamma$ & $1.4$ & $2.0$ & $2.8$ & $4.0$ & $6.0$ \\
+\quad 真实间隙 $\Delta_{\mathrm{rob}}$ & $0.6904$ & $0.6353$ & $0.5828$ & $0.5428$ & $0.5126$ \\
+\quad 在线理论界 $\ROM$ & $68.8273$ & $4.4522$ & $3.7497$ & $3.2598$ & $2.9046$ \\
+\midrule
+迭代步数 $T$ & $30$ & $60$ & $100$ & $160$ & $240$ \\
+\quad 真实间隙 $\Delta_{\mathrm{rob}}$ & $0.2510$ & $0.3886$ & $0.5356$ & $0.7275$ & $0.9586$ \\
+\quad 在线理论界 $\ROM$ & $1.0585$ & $2.0177$ & $3.3247$ & $5.3275$ & $2.61 \times 10^9$ \\
+\bottomrule
+\end{tabular*}
+\end{singlespace}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{三轴缩放律双对数斜率与单调相关性检验}
+\label{tab:scaling}
+\begin{singlespace}
+\zihao{5}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+缩放变量 & 真实间隙双对数斜率 & 定理~\ref{thm:hp} 在线界斜率 & 斜率绝对差 & Spearman 秩相关 \\
+\midrule
+样本量 $n \in [80, 400]$       & $-0.598$ & $-0.549$ & $0.049$ & \textbf{1.0000} \\
+对偶罚参数 $\gamma \in [1.4, 6.0]$ & $-0.208$ & $-1.821$ & $1.613$ & \textbf{1.0000} \\
+迭代步数 $T \in [30, 240]$     & $+0.642$ & $+7.943$ & $7.301$ & \textbf{1.0000} \\
+\bottomrule
+\end{tabular*}
+\end{singlespace}
+\end{table}
+
+表~\ref{tab:scaling_detail}、表~\ref{tab:scaling} 与图~\ref{fig:scale} 揭示了两层清晰结论。首先，在全部三条控制轴上，在线上界 $\ROM$ 与真实泛化间隙 $\Delta_{\mathrm{rob}}$ 的单调趋势完全一致（Spearman 秩相关均为 1.0000），且在样本量轴 $n \in [80, 400]$ 上，两者的双对数幂律斜率分别为 $-0.598$ 与 $-0.549$，斜率绝对差仅 $0.049$，两条曲线在图~\ref{fig:scale}(a) 中近乎平行，与推论~\ref{cor:tworegime} 中阶段 I 稳定区间的统计缩放率高度吻合。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig2_scaling_laws.png}
+  \caption{三轴缩放律双对数检验：（a）样本量 $n$；（b）对偶罚参数 $\gamma$；（c）迭代步数 $T$。}
+  \label{fig:scale}
+\end{figure}
+
+其次，更深入地检视表~\ref{tab:scaling_detail} 中 $\gamma$ 轴与 $T$ 轴的逐点数值，可以直观观察到推论~\ref{cor:tworegime} 预言的两阶段结构相变以及最坏情况稳定性界的松弛来源。在 $\gamma \in [2.0, 6.0]$ 的强凹安全区内，$\ROM$ 从 4.45 平滑降至 2.90（局部双对数斜率仅 $-0.39$，与真实间隙斜率 $-0.20$ 十分接近）；一旦 $\gamma$ 进一步收紧至 $1.4$，内层强凹裕度 $\gamma - L_{xx, t}$ 迅速收窄，触发引理~\ref{lem:schur} 中的 $(\gamma - L_{xx, t})^{-1}$ 奇异放大，使 $\ROM$ 骤升至 68.83。类似地，在步数轴 $T \in [30, 160]$ 的非扩张区间内，$\ROM$ 由 1.0585 近似线性增至 5.3275（前四点双对数斜率仅 $+0.96$，与真实间隙斜率 $+0.64$ 处于同一数量级）；而当 $T$ 由 160 增至 240 跨越 $\eta L_{\varphi, t}(\gamma) > 2$ 临界点后，连乘因子 $\prod \tilde{\kappa}_k$ 触发指数爆炸，$\ROM$ 瞬间跃升至 $2.61 \times 10^9$。这既为“线性稳定区向指数扩张区相变”提供了直接数值证据，也客观说明：原始线性刻度下的最坏情况连乘界在深层过拟合区会显著高估真实泛化间隙的绝对数值，而采用对数压缩 $\TROM_t = \ln(1 + \ROM_t)$ 既完整保留了相变拐点的敏感度，又有效吸收了深层扩张区的量级松弛。
+
+\subsection{过参数化相变、噪声敏感度与超参数消融}
+
+为进一步剥离高维过参数化程度、训练标签噪声率与早停通用常数对鲁棒过拟合的影响，图~\ref{fig:abl}、表~\ref{tab:abl_dn_pf} 与表~\ref{tab:abl_c0} 汇总了三组系统消融实验的完整数据。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig3_phase_ablations.png}
+  \caption{相变与消融实验：（a）过参数化比 $d/n$ 插值相变；（b）训练标签噪声敏感度；（c）ROM-ES 通用常数 $c_0$ 在 5 组基准上的敏感性。}
+  \label{fig:abl}
+\end{figure}
+
+表~\ref{tab:abl_dn_pf}(a) 与图~\ref{fig:abl}(a) 呈现了清晰的高维插值相变特征。随着 $d/n$ 从欠参数化区 $0.25$ 增大至插值临界区 $1.0$--$1.5$，标准 WDRO 的风险过拟合增量由 $0.070$ 剧烈攀升至峰值 $1.115$，精度过拟合间隙也在 $d/n = 1.0$ 处达到 $33.27\%$ 的峰顶；而当 $d/n$ 继续增至 $2.5$ 时，两者反而分别温和回落至 $0.892$ 与 $19.67\%$。这一非单调“插值峰”现象可直接由高维随机矩阵谱性质给出解释：依据 Marchenko--Pastur 谱边缘规律，随机噪声矩阵 $Z \in \R^{n \times (d-1)}$ 的最小非零奇异值满足 $s_{\min}(Z) \approx |\sqrt{d - 1} - \sqrt{n}|$，在 $d/n \approx 1$ 附近趋近于零，迫使插值翻转标签所需的最小范数向量 $\norm{u_{\mathrm{int}}} \sim \sqrt{n}/s_{\min}(Z)$ 达到极大值，从而以最剧烈的参数范数膨胀代价触发强凹崩溃；进入深度过参数化区（$d/n = 2.5$）后，噪声子空间自由度变得充裕，最小范数插值所需范数相对缓和，但依然远超强凹阈值 $2\sqrt{\gamma}$。在整个扫描区间内，ROM-Reg 将测试 WDRO 风险过拟合稳定压低在 $0.015$ 至 $0.107$ 之间，在插值峰区实现了约一个数量级（87.9\%--90.4\%）的削减。
+
+\begin{table}[!htbp]
+\centering
+\caption{过参数化比 $d/n$（固定 $n = 160$）与训练标签噪声率 $p_{\mathrm{flip}}$（$n = 180, d = 260$）扫描的消融数值结果}
+\label{tab:abl_dn_pf}
+\begin{singlespace}
+\zihao{5}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\multicolumn{6}{c}{\textbf{（a）过参数化比 $d/n$ 插值相变扫描（固定 $n = 160, p_{\mathrm{flip}} = 14\%$）}} \\
+\midrule
+过参数化比 $d/n$ & \multicolumn{2}{c}{鲁棒精度间隙 P--F (\%)} & \multicolumn{2}{c}{测试 WDRO 风险过拟合增量} & 风险过拟合 \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & Std WDRO & ROM-Reg & Std WDRO & ROM-Reg & 相对降幅 \\
+\midrule
+$0.25$ & $4.40$  & $0.13$  & $0.070$ & $0.015$ & $79.0\%$ \\
+$0.50$ & $20.73$ & $5.44$  & $0.192$ & $0.042$ & $78.1\%$ \\
+$1.00$ & $33.27$ & $13.24$ & $0.701$ & $0.085$ & $87.9\%$ \\
+$1.50$ & $32.77$ & $17.31$ & $1.115$ & $0.107$ & $90.4\%$ \\
+$2.50$ & $19.67$ & $13.36$ & $0.892$ & $0.092$ & $89.7\%$ \\
+\midrule
+\multicolumn{6}{c}{\textbf{（b）训练标签噪声率 $p_{\mathrm{flip}}$ 敏感度扫描（固定 $n = 180, d = 260$）}} \\
+\midrule
+标签噪声率 $p_{\mathrm{flip}}$ & \multicolumn{2}{c}{鲁棒精度间隙 P--F (\%)} & \multicolumn{2}{c}{测试 WDRO 风险过拟合增量} & 风险过拟合 \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & Std WDRO & ROM-Reg & Std WDRO & ROM-Reg & 相对降幅 \\
+\midrule
+$0\%$  & $0.00$  & $0.00$  & $0.000$ & $0.000$ & --- \\
+$5\%$  & $4.15$  & $0.96$  & $0.205$ & $0.009$ & $95.5\%$ \\
+$10\%$ & $20.56$ & $7.67$  & $0.840$ & $0.061$ & $92.8\%$ \\
+$15\%$ & $32.39$ & $16.36$ & $1.055$ & $0.112$ & $89.4\%$ \\
+$20\%$ & $45.15$ & $26.39$ & $1.160$ & $0.158$ & $86.4\%$ \\
+\bottomrule
+\end{tabular*}
+\end{singlespace}
+\end{table}
+
+表~\ref{tab:abl_dn_pf}(b) 与图~\ref{fig:abl}(b) 检验了标签噪声率 $p_{\mathrm{flip}} \in [0\%, 20\%]$ 的驱动作用。当训练数据完全无噪（$p_{\mathrm{flip}} = 0\%$）时，标准 WDRO 与 ROM-Reg 均不出现任何鲁棒过拟合（精度间隙与风险增量均为 0.00），这与命题~\ref{prop:twophase} 中总体风险下界系数 $p$ 直接一致：在干净可分数据上，分类器仅需沿信号方向 $e_1$ 增长即可压低经验风险，无需向高维噪声子空间扩张。一旦注入标签噪声，标准 WDRO 的鲁棒精度过拟合随噪声率近线性飙升（从 5\% 噪声时的 4.15\% 急升至 20\% 噪声时的 45.15\%，风险过拟合达 1.160）；ROM-Reg 在全部含噪区间内持续将风险过拟合压降 86.4\% 至 95.5\%（20\% 高噪下压低至 0.158）。
+
+表~\ref{tab:abl_c0} 与图~\ref{fig:abl}(c) 系统评估了 ROM-ES 通用常数 $c_0$ 的敏感性。当 $c_0$ 取值过小（0.05 或 0.10）时，复杂度惩罚项权重不足，无法及时抵消后期经验风险的继续下降，导致在 Synth-A、Synth-B 与 Real-2 上停机偏晚；一旦进入 $[0.20, 0.50]$ 区间，全部 5 条敏感度曲线迅速趋于平缓，呈现出宽阔的实用稳定平台。尤其在 $c_0 = 0.30$ 处，5 组跨模型、跨维度基准上 ROM-ES 距事后 Oracle 上限的测试 WDRO 风险差全部收敛于 $0.0005$ 至 $0.0066$ 的极窄区间内，其中 Synth-A 精度差收窄至 $+0.14\%$（停机步 7.2 对 Oracle 6.2），Real-2 更是以 $\Delta\mathrm{Acc}_{\mathrm{Or}} = 0.00\%$ 精确命中 Oracle 鲁棒精度。这进一步证实，消除批平均 $1/\sqrt{n}$ 偏差并恢复损失量纲后，单一全局常数即可在异构任务上实现稳健的无验证集早停。
+
+\begin{table}[!htbp]
+\centering
+\caption{ROM-ES 通用常数 $c_0$ 在全部 5 组基准上的敏感度消融：测试 WDRO 风险差（$\Delta L_{\mathrm{Or}}$）与精度差（$\Delta \mathrm{Acc}_{\mathrm{Or}}$，\%）}
+\label{tab:abl_c0}
+\begin{singlespace}
+\zihao{-5}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+基准数据集 & $c_0 = 0.05$ & $c_0 = 0.10$ & $c_0 = 0.20$（默认） & $c_0 = 0.30$ & $c_0 = 0.50$ \\
+\midrule
+Synth-A (Logistic)     & $+0.3781$ ($+20.96$) & $+0.2254$ ($+18.76$) & $+0.0316$ ($+4.71$) & $\mathbf{+0.0011}$ ($+0.14$) & $+0.0127$ ($-0.25$) \\
+Synth-B (Nonlin MLP)   & $+0.1611$ ($+26.03$) & $+0.1611$ ($+26.03$) & $+0.0761$ ($+6.47$) & $\mathbf{+0.0015}$ ($+4.78$) & $+0.0015$ ($+4.78$) \\
+Real-1 (Breast Cancer) & $+0.0030$ ($+0.39$)  & $\mathbf{+0.0028}$ ($-0.52$) & $+0.0045$ ($-1.95$) & $+0.0066$ ($-2.46$) & $+0.0121$ ($-1.69$) \\
+Real-2 (Digits 3 vs 8) & $+0.0977$ ($+12.42$) & $+0.0589$ ($+9.73$)  & $+0.0051$ ($+0.62$) & $\mathbf{+0.0006}$ ($0.00$)  & $+0.0035$ ($+0.83$) \\
+Real-3 (Digits 4 vs 9) & $+0.0489$ ($+5.11$)  & $+0.0101$ ($-0.82$)  & $+0.0011$ ($-1.02$) & $\mathbf{+0.0005}$ ($-0.20$) & $+0.0040$ ($+0.82$) \\
+\bottomrule
+\end{tabular*}
+\end{singlespace}
+\end{table}
+
+% ===================== 6 结论与讨论 =====================
+\section{结论与讨论}
+
+本文针对数据驱动二次代价 $W_2$-WDRO 中的鲁棒过拟合现象，从对偶二阶几何、路径算法稳定性、高维解析下界与无验证集在线算法四个层面展开了系统研究。
+
+在理论层面，引理~\ref{lem:schur} 给出了 Moreau 型对抗代理损失的精确 Schur 补 Hessian 恒等式，阐明参数范数增长如何压缩内层强凹裕度 $\gamma - L_{xx, t}$ 并引发外层曲率的奇异放大；引理~\ref{lem:inexact} 进一步证明，内层强凹临界比 $\rho_{\mathrm{conc}, t} = L_{xx, t}/\gamma$ 同时主导着有限步内层梯度上升的线性收缩率，外层曲率爆炸与内层求解退化在临界边界处同步发生。基于这一几何刻画，定理~\ref{thm:exp}、引理~\ref{lem:unif_stab}、定理~\ref{thm:hp} 及推论~\ref{cor:radius}--\ref{cor:tworegime} 建立了拉格朗日与原始半径约束 $W_2$-WDRO 的路径依赖期望及高概率泛化上界，并在 $\eta_t L_{\varphi, t}(\gamma) = 2$ 两侧精确刻画了由 $\widetilde{O}(T/n + 1/\sqrt{n})$ 向指数失稳区的速率跃迁。随后，命题~\ref{prop:twophase} 在过参数化含噪 Logistic 模型中以非渐近高概率界证实了双阶段分离与临界早停步数 $T^*$ 的必然存在，并揭示了 $W_2$-WDRO 代理损失的二次矫顽性与内层非凹分岔机理。
+
+在算法与实证层面，本文指出了神经网络批平均梯度对逐样本稳定性界造成的 $\sqrt{n}$ 倍量纲低估问题，借助函数式向量化自动微分与对数域递推构造了与经验风险同量纲的在线度量 $\ROM_t$，并据此提出无验证集早停算法 ROM-ES 与自适应曲率屏障算法 ROM-Reg。在 2 组高维合成基准与 3 组公开数据集上的多随机种子实验中，$\TROM_t$ 与真实测试泛化间隙的 Spearman 秩相关均值达到 0.9762；固定单一全局常数 $c_0 = 0.20$ 的 ROM-ES 在公开数据集上紧贴事后 Oracle 谷底；ROM-Reg 在全部 5 组基准上均取得最低末轮测试 WDRO 风险，将风险过拟合压低 64.1\% 至 90.8\%，并避免了 KL 重加权方法在尾部风险校准上的退化。三轴缩放律检验与过参数化/噪声/超参数消融进一步从数值上验证了理论预言。
+
+本文仍存在若干值得深入拓展的局限：
+\begin{enumerate}
+  \item \textbf{非光滑激活网络与非二次传输代价}：引理~\ref{lem:schur} 与引理~\ref{lem:inexact} 依赖损失函数关于 $(\theta, x)$ 的二阶光滑性，直接适用于广义线性模型与 Softplus/GELU 等光滑网络，而对广泛采用的不可微 ReLU 深度网络，尚需借助光滑 Moreau 逼近或 Clarke 广义微分的次微分映射扩张性加以推广；对于 $\ell_1/\ell_\infty$ 等非二次传输代价，内层极大化失去全局二次强凹项，其对偶边界曲率分析也有待单独建立。
+  \item \textbf{随机小批量与自适应优化器的高概率稳定性}：定理~\ref{thm:hp} 的紧致指数矩界目前建立在确定性全批量梯度下降的一致稳定性之上；将高概率分析延伸至带随机小批量采样、动量项及 Adam 等自适应步长优化器的 WDRO 轨迹，需结合高概率批采样集中与局部条件稳定性工具做进一步细化。
+  \item \textbf{大规模深度模型上的低显存近似}：在中小型表格与浅层视觉网络上，\texttt{vmap} 精确逐样本梯度仅带来约 $1.39\times$ 的均摊时间开销；但当参数量达到千万级（如现代 ResNet 或 Vision Transformer）时，保存全批逐样本梯度的 $O(n p)$ 显存开销将构成瓶颈。后续可结合随机投影（Johnson--Lindenstrauss 速写）或分块微批累积技术，在保持无偏量纲估计的前提下将显存压降至 $O(p)$。
+  \item \textbf{动态对偶乘子耦合更新}：推论~\ref{cor:radius} 考察的是以固定训练乘子 $\gamma_0$ 优化、按半径 $\rho$ 评估泛化间隙的常见范式；若外层参数 $\theta_t$ 与对偶乘子 $\gamma_t$ 按原始--对偶交替上升--下降同步演化，两者耦合对路径稳定性及内层强凹裕度的影响仍是一个开放且富有实践价值的理论问题。
+\end{enumerate}
+
+% ===================== 参考文献（小四号加粗标题，五号字条目） =====================
+\vspace{0.3cm}
+\renewcommand{\refname}{\zihao{-4}\bfseries 参考文献}
+\renewcommand{\bibsection}{\section*{\refname}}
+\begin{singlespace}
+{\zihao{5}
+% 全部为纯英文文献，采用 unsrt 可避免 gbt7714-numerical 自动插入中文全角标点；
+% 如确需国标 GB/T 7714 且保持英文半角标点，可改用 gbt7714 宏包并配置半角标点样式
+\bibliographystyle{unsrt}
+\bibliography{references}
+}
+\end{singlespace}
+
+\end{document}
